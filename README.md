@@ -131,8 +131,13 @@ edit `data/field_mappings.json` and run *Reload shipped mapping*.
 
 - PostgreSQL mode supports simple domains only (implicit AND, one-level many2one paths) and
   assumes the usual table names (`sale.order` → `sale_order`).
-- Matching on a many2one natural key indexes all new records of the audited domain, so it is
-  slower on very large models.
+- Matching on a many2one natural key indexes all new records of the audited domain. The index
+  is built once per model and kept in memory by the worker, so very large models need RAM.
+- Records whose natural key is not unique (for example draft invoices named `/`) are not
+  compared; the audit counts them in one info finding per batch.
+- In XML-RPC mode, the old database is read with the companies of the source user. Give that
+  user every company, or the counts and totals of the others are missing.
+- Totals grouped by a date are compared per month.
 - The shipped mapping is a starter list. Check it against your own modules.
 
 ## License

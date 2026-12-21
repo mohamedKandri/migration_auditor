@@ -35,8 +35,6 @@
                             groups="migration_auditor.group_manager"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state not in ('queued', 'running')"/>
-                    <button name="action_open_dashboard" type="object" string="Dashboard"
-                            class="btn-primary" invisible="state in ('draft', 'queued')"/>
                     <button name="%(migration_auditor.action_report_audit_run)d" type="action"
                             string="PDF report" invisible="state != 'done'"/>
                     <button name="action_export_xlsx" type="object" string="Export XLSX"
@@ -123,10 +121,5 @@
             <p>Pick the old database and a profile, then start. Large models are processed
                in the background, batch by batch.</p>
         </field>
-    </record>
-
-    <record id="action_audit_dashboard" model="ir.actions.client">
-        <field name="name">Migration Audit Dashboard</field>
-        <field name="tag">migration_auditor.dashboard</field>
     </record>
 </odoo>

@@ -91,7 +91,7 @@ class MigrationAuditSource(models.Model):
             with self._get_connector() as connector:
                 version = connector.version()
                 partners = connector.count("res.partner")
-        except (SourceError, UserError) as exc:
+        except (SourceError, UserError, OSError, ValueError) as exc:
             self.write({"state": "error", "last_test_date": fields.Datetime.now(),
                         "last_test_message": str(exc)})
             return self._notify(_("Connection failed"), str(exc), "danger")

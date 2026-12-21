@@ -1,7 +1,8 @@
 """Symmetric encryption of source credentials (Fernet, AES-128 + HMAC)."""
 import logging
 
-from odoo import tools
+from odoo import _, tools
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -33,17 +34,27 @@ def _get_key(env):
     return key.encode()
 
 
+def _fernet(env):
+    try:
+        return Fernet(_get_key(env))
+    except (ValueError, TypeError) as exc:
+        raise UserError(_("The Migration Auditor encryption key is invalid: '%(param)s' "
+                          "in odoo.conf must be a Fernet key (32 url-safe base64-encoded "
+                          "bytes).", param=CONFIG_KEY)) from exc
+
+
 def encrypt(env, plain):
     if not plain:
         return False
-    return Fernet(_get_key(env)).encrypt(plain.encode()).decode()
+    return _fernet(env).encrypt(plain.encode()).decode()
 
 
 def decrypt(env, token):
     if not token:
         return ""
+    fernet = _fernet(env)
     try:
-        return Fernet(_get_key(env)).decrypt(token.encode()).decode()
+        return fernet.decrypt(token.encode()).decode()
     except InvalidToken:
         _logger.warning("Migration Auditor: a stored secret cannot be decrypted "
                         "(was the encryption key changed?)")
