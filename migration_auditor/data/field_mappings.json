@@ -1,0 +1,25 @@
+{
+  "_comment": "Starter list of standard Odoo renames/removals between 13.0 and 17.0. Each entry is the version where the change happened. Extend it in the app (Migration Auditor > Configuration > Field Mapping) or edit this file and click 'Reload shipped mapping'. Always verify against your own modules.",
+  "mappings": [
+    {"version": "14.0", "model": "account.move", "change_type": "field_renamed",
+     "field": "type", "new_field": "move_type", "note": "Journal entry type"},
+    {"version": "14.0", "model": "account.move", "change_type": "field_renamed",
+     "field": "invoice_payment_state", "new_field": "payment_state", "note": "Payment status"},
+    {"version": "14.0", "model": "account.move", "change_type": "field_renamed",
+     "field": "invoice_payment_ref", "new_field": "payment_reference", "note": "Payment reference"},
+    {"version": "16.0", "model": "account.move.line", "change_type": "field_removed",
+     "field": "exclude_from_invoice_tab", "note": "Replaced by display_type values"},
+    {"version": "16.0", "model": "account.analytic.tag", "change_type": "model_removed",
+     "note": "Replaced by analytic distribution (analytic plans)"},
+    {"version": "17.0", "model": "stock.move", "change_type": "field_renamed",
+     "field": "quantity_done", "new_field": "quantity", "note": "Done and reserved quantities merged; see 'picked'"},
+    {"version": "17.0", "model": "stock.move.line", "change_type": "field_renamed",
+     "field": "qty_done", "new_field": "quantity", "note": "Done and reserved quantities merged; see 'picked'"},
+    {"version": "17.0", "model": "stock.move.line", "change_type": "field_removed",
+     "field": "reserved_uom_qty", "note": "Merged into quantity"},
+    {"version": "17.0", "model": "stock.move.line", "change_type": "field_removed",
+     "field": "reserved_qty", "note": "Merged into quantity_product_uom"},
+    {"version": "17.0", "model": "stock.picking", "change_type": "field_removed",
+     "field": "immediate_transfer", "note": "Immediate transfers were removed"}
+  ]
+}

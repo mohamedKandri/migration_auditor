@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="preset_contacts" model="migration.audit.preset">
+        <field name="name">Contacts</field>
+        <field name="code">contacts</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="preset_products" model="migration.audit.preset">
+        <field name="name">Products</field>
+        <field name="code">products</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="preset_sales" model="migration.audit.preset">
+        <field name="name">Sales</field>
+        <field name="code">sales</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="preset_purchases" model="migration.audit.preset">
+        <field name="name">Purchases</field>
+        <field name="code">purchases</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="preset_inventory" model="migration.audit.preset">
+        <field name="name">Inventory</field>
+        <field name="code">inventory</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="preset_accounting" model="migration.audit.preset">
+        <field name="name">Accounting</field>
+        <field name="code">accounting</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="preset_pos" model="migration.audit.preset">
+        <field name="name">Point of Sale</field>
+        <field name="code">pos</field>
+        <field name="sequence">70</field>
+    </record>
+</odoo>

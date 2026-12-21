@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mapping_import_form" model="ir.ui.view">
+        <field name="name">migration.audit.mapping.import.form</field>
+        <field name="model">migration.audit.mapping.import</field>
+        <field name="arch" type="xml">
+            <form string="Import mapping">
+                <p>Upload a JSON file in the same format as
+                   <code>data/field_mappings.json</code>. Existing entries with the same
+                   version, model, change and field are updated.</p>
+                <group>
+                    <field name="file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mapping_import" model="ir.actions.act_window">
+        <field name="name">Import Mapping</field>
+        <field name="res_model">migration.audit.mapping.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_audit_profile_tree" model="ir.ui.view">
+        <field name="name">migration.audit.profile.tree</field>
+        <field name="model">migration.audit.profile</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="preset_ids" widget="many2many_tags"/>
+                <field name="line_count" string="Models"/>
+                <field name="batch_size"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_audit_profile_form" model="ir.ui.view">
+        <field name="name">migration.audit.profile.form</field>
+        <field name="model">migration.audit.profile</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Sales and invoicing"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="preset_ids" widget="many2many_tags"/>
+                            <button name="action_apply_presets" type="object"
+                                    string="Add preset models" class="btn-secondary" colspan="2"
+                                    groups="migration_auditor.group_manager"/>
+                        </group>
+                        <group>
+                            <field name="batch_size"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What this profile checks and why"/>
+                    <notebook>
+                        <page string="Models to audit" name="lines">
+                            <field name="line_ids">
+                                <tree>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="area"/>
+                                    <field name="model_name"/>
+                                    <field name="match_strategy"/>
+                                    <field name="natural_key"/>
+                                    <field name="check_count" optional="show"/>
+                                    <field name="check_schema" optional="show"/>
+                                    <field name="check_missing" optional="show"/>
+                                    <field name="check_fields" optional="show"/>
+                                    <field name="check_totals" optional="show"/>
+                                    <field name="check_references" optional="show"/>
+                                    <field name="check_active" optional="show"/>
+                                </tree>
+                                <form>
+                                    <group>
+                                        <group string="Records">
+                                            <field name="area"/>
+                                            <field name="model_name"/>
+                                            <field name="domain"
+                                                   placeholder="[('state', '=', 'sale')]"/>
+                                            <field name="match_strategy"/>
+                                            <field name="natural_key"
+                                                   placeholder="default_code   or   name, company_id"/>
+                                            <field name="compare_fields"
+                                                   placeholder="name, list_price, categ_id"/>
+                                            <field name="sample_size"/>
+                                        </group>
+                                        <group string="Checks">
+                                            <field name="check_count"/>
+                                            <field name="check_schema"/>
+                                            <field name="check_missing"/>
+                                            <field name="check_fields"/>
+                                            <field name="check_totals"/>
+                                            <field name="check_references"/>
+                                            <field name="check_active"/>
+                                        </group>
+                                    </group>
+                                    <label for="total_rule_ids"/>
+                                    <field name="total_rule_ids">
+                                        <tree editable="bottom">
+                                            <field name="name"/>
+                                            <field name="sum_field"/>
+                                            <field name="group_by"/>
+                                            <field name="domain"/>
+                                        </tree>
+                                    </field>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_audit_profile" model="ir.actions.act_window">
+        <field name="name">Audit Profiles</field>
+        <field name="res_model">migration.audit.profile</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

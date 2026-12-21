@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="Migration Auditor" sequence="95"
+              web_icon="migration_auditor,static/description/icon.png"
+              groups="migration_auditor.group_auditor"/>
+
+    <menuitem id="menu_dashboard" name="Dashboard" parent="menu_root"
+              action="action_audit_dashboard" sequence="10"/>
+    <menuitem id="menu_runs" name="Audits" parent="menu_root"
+              action="action_audit_run" sequence="20"/>
+    <menuitem id="menu_results" name="Findings" parent="menu_root"
+              action="action_audit_result" sequence="30"/>
+
+    <menuitem id="menu_config" name="Configuration" parent="menu_root" sequence="90"/>
+    <menuitem id="menu_sources" name="Old Databases" parent="menu_config"
+              action="action_audit_source" sequence="10"
+              groups="migration_auditor.group_manager"/>
+    <menuitem id="menu_profiles" name="Audit Profiles" parent="menu_config"
+              action="action_audit_profile" sequence="20"/>
+    <menuitem id="menu_mapping" name="Field Mapping" parent="menu_config"
+              action="action_audit_mapping" sequence="30"/>
+    <menuitem id="menu_mapping_import" name="Import Mapping" parent="menu_config"
+              action="action_mapping_import" sequence="40"
+              groups="migration_auditor.group_manager"/>
+    <menuitem id="menu_mapping_export" name="Export Mapping (JSON)" parent="menu_config"
+              action="action_url_export_mapping" sequence="50"/>
+</odoo>

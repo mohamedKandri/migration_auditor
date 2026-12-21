@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_migration_auditor" model="ir.module.category">
+        <field name="name">Migration Auditor</field>
+        <field name="description">Audit a database after an Odoo version upgrade</field>
+        <field name="sequence">90</field>
+    </record>
+
+    <record id="group_auditor" model="res.groups">
+        <field name="name">Auditor</field>
+        <field name="category_id" ref="module_category_migration_auditor"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Runs audits and reads their findings.</field>
+    </record>
+
+    <record id="group_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="category_id" ref="module_category_migration_auditor"/>
+        <field name="implied_ids" eval="[(4, ref('group_auditor'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Configures source databases, profiles and field mappings.</field>
+    </record>
+
+    <data noupdate="1">
+        <!-- Multi-company: only see the audits of your companies -->
+        <record id="rule_run_company" model="ir.rule">
+            <field name="name">Audit runs: allowed companies</field>
+            <field name="model_id" ref="model_migration_audit_run"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_result_company" model="ir.rule">
+            <field name="name">Audit findings: allowed companies</field>
+            <field name="model_id" ref="model_migration_audit_result"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_source_company" model="ir.rule">
+            <field name="name">Audit sources: allowed companies</field>
+            <field name="model_id" ref="model_migration_audit_source"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_profile_company" model="ir.rule">
+            <field name="name">Audit profiles: allowed companies</field>
+            <field name="model_id" ref="model_migration_audit_profile"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- Auditors can only change or restart the audits they started -->
+        <record id="rule_run_auditor_own" model="ir.rule">
+            <field name="name">Audit runs: auditors modify their own</field>
+            <field name="model_id" ref="model_migration_audit_run"/>
+            <field name="groups" eval="[(4, ref('group_auditor'))]"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_run_manager_all" model="ir.rule">
+            <field name="name">Audit runs: managers modify all</field>
+            <field name="model_id" ref="model_migration_audit_run"/>
+            <field name="groups" eval="[(4, ref('group_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="False"/>
+        </record>
+    </data>
+</odoo>

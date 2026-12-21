@@ -1,0 +1,20 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_source_auditor,source auditor,model_migration_audit_source,group_auditor,1,0,0,0
+access_source_manager,source manager,model_migration_audit_source,group_manager,1,1,1,1
+access_preset_auditor,preset auditor,model_migration_audit_preset,group_auditor,1,0,0,0
+access_preset_manager,preset manager,model_migration_audit_preset,group_manager,1,1,1,1
+access_profile_auditor,profile auditor,model_migration_audit_profile,group_auditor,1,0,0,0
+access_profile_manager,profile manager,model_migration_audit_profile,group_manager,1,1,1,1
+access_profile_line_auditor,profile line auditor,model_migration_audit_profile_line,group_auditor,1,0,0,0
+access_profile_line_manager,profile line manager,model_migration_audit_profile_line,group_manager,1,1,1,1
+access_total_rule_auditor,total rule auditor,model_migration_audit_total_rule,group_auditor,1,0,0,0
+access_total_rule_manager,total rule manager,model_migration_audit_total_rule,group_manager,1,1,1,1
+access_mapping_auditor,mapping auditor,model_migration_audit_mapping,group_auditor,1,0,0,0
+access_mapping_manager,mapping manager,model_migration_audit_mapping,group_manager,1,1,1,1
+access_run_auditor,run auditor,model_migration_audit_run,group_auditor,1,1,1,0
+access_run_manager,run manager,model_migration_audit_run,group_manager,1,1,1,1
+access_run_line_auditor,run line auditor,model_migration_audit_run_line,group_auditor,1,0,1,0
+access_run_line_manager,run line manager,model_migration_audit_run_line,group_manager,1,1,1,1
+access_result_auditor,result auditor,model_migration_audit_result,group_auditor,1,0,0,0
+access_result_manager,result manager,model_migration_audit_result,group_manager,1,0,0,1
+access_mapping_import_manager,mapping import manager,model_migration_audit_mapping_import,group_manager,1,1,1,1

@@ -1,0 +1,86 @@
+# Migration Auditor demo stack.
+#   cp .env.example .env && docker compose up
+# - db       : PostgreSQL 15 holding both databases
+# - odoo16   : the "old" instance (legacy_v16), seeded with fictional data
+# - odoo17   : the "new" instance (migrated_v17) with migration_auditor installed
+# - demo-init: one-shot job that seeds v16, simulates the migration into v17
+#              (with deliberate defects), creates demo users and runs an audit
+name: odoo-migration-auditor
+
+x-odoo-env: &odoo-env
+  HOST: db
+  PORT: "5432"
+  USER: ${POSTGRES_USER}
+  PASSWORD: ${POSTGRES_PASSWORD}
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  odoo16:
+    image: odoo:16.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *odoo-env
+      ODOO_DB: ${ODOO16_DB}
+      ODOO_INIT_MODULES: sale_management,purchase,stock,account,point_of_sale,contacts
+    entrypoint: ["bash", "/opt/demo/odoo-entrypoint.sh"]
+    volumes:
+      - ./docker/odoo-entrypoint.sh:/opt/demo/odoo-entrypoint.sh:ro
+      - ./docker/odoo16.conf:/etc/odoo/odoo.conf:ro
+      - odoo16-data:/var/lib/odoo
+    ports:
+      - "${ODOO16_PORT:-8016}:8069"
+
+  odoo17:
+    image: odoo:17.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *odoo-env
+      ODOO_DB: ${ODOO17_DB}
+      ODOO_INIT_MODULES: sale_management,purchase,stock,account,point_of_sale,contacts,migration_auditor
+      # Set to "migration_auditor" to upgrade the module on every start while developing
+      ODOO_UPDATE_MODULES: ${ODOO_UPDATE_MODULES:-}
+    entrypoint: ["bash", "/opt/demo/odoo-entrypoint.sh"]
+    volumes:
+      - ./docker/odoo-entrypoint.sh:/opt/demo/odoo-entrypoint.sh:ro
+      - ./docker/odoo17.conf:/etc/odoo/odoo.conf:ro
+      - ./migration_auditor:/mnt/extra-addons/migration_auditor:ro
+      - odoo17-data:/var/lib/odoo
+    ports:
+      - "${ODOO17_PORT:-8017}:8069"
+
+  demo-init:
+    build: ./docker/demo-init
+    depends_on:
+      - odoo16
+      - odoo17
+    env_file: .env
+    environment:
+      ODOO16_URL: http://odoo16:8069
+      ODOO17_URL: http://odoo17:8069
+      PGHOST: db
+    volumes:
+      - ./scripts:/scripts:ro
+    command: ["python", "/scripts/demo_init.py"]
+    restart: "no"
+
+volumes:
+  pg-data:
+  odoo16-data:
+  odoo17-data:

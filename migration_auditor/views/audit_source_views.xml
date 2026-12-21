@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_audit_source_tree" model="ir.ui.view">
+        <field name="name">migration.audit.source.tree</field>
+        <field name="model">migration.audit.source</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="connection_type"/>
+                <field name="database"/>
+                <field name="source_version"/>
+                <field name="state" widget="badge" decoration-success="state == 'ok'"
+                       decoration-danger="state == 'error'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_audit_source_form" model="ir.ui.view">
+        <field name="name">migration.audit.source.form</field>
+        <field name="model">migration.audit.source</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_test_connection" type="object" string="Test connection"
+                            class="btn-primary" groups="migration_auditor.group_manager"/>
+                    <button name="action_clear_secret" type="object" string="Forget credential"
+                            invisible="not has_secret" groups="migration_auditor.group_manager"
+                            confirm="The stored password will be deleted. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Production v16 (read-only copy)"/></h1>
+                    </div>
+                    <group>
+                        <group string="Connection">
+                            <field name="connection_type" widget="radio"/>
+                            <field name="url" invisible="connection_type != 'xmlrpc'"
+                                   required="connection_type == 'xmlrpc'"
+                                   placeholder="http://odoo16:8069"/>
+                            <field name="pg_host" invisible="connection_type != 'postgres'"
+                                   required="connection_type == 'postgres'"/>
+                            <field name="pg_port" invisible="connection_type != 'postgres'"/>
+                            <field name="pg_sslmode" invisible="connection_type != 'postgres'"/>
+                            <field name="database"/>
+                            <field name="login" required="1"/>
+                        </group>
+                        <group string="Credential">
+                            <field name="has_secret"/>
+                            <field name="secret" password="True" groups="migration_auditor.group_manager"
+                                   placeholder="Type to replace the stored value"/>
+                            <div class="text-muted" colspan="2">
+                                The password or API key is encrypted when saved and is never shown
+                                again. Only Migration Auditor managers can change or use it.
+                                Use an account that can only read.
+                            </div>
+                        </group>
+                    </group>
+                    <group string="Last test">
+                        <field name="source_version"/>
+                        <field name="last_test_date"/>
+                        <field name="last_test_message"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_audit_source" model="ir.actions.act_window">
+        <field name="name">Old Databases</field>
+        <field name="res_model">migration.audit.source</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Connect the database you migrated from</p>
+            <p>Use Odoo XML-RPC (url, database, user, password or API key) or a direct,
+               read-only PostgreSQL connection.</p>
+        </field>
+    </record>
+</odoo>

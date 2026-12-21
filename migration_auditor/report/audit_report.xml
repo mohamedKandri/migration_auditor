@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_audit_run" model="ir.actions.report">
+        <field name="name">Migration audit summary</field>
+        <field name="model">migration.audit.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">migration_auditor.report_audit_run</field>
+        <field name="report_file">migration_auditor.report_audit_run</field>
+        <field name="print_report_name">'Migration audit - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_migration_audit_run"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_audit_run_document">
+        <t t-call="web.external_layout">
+            <t t-set="data" t-value="o.get_dashboard_data(o.id)['run']"/>
+            <div class="page">
+                <h2>Migration audit: <span t-field="o.name"/></h2>
+                <div class="row mt-3 mb-3">
+                    <div class="col-3"><strong>Old database</strong><br/>
+                        <span t-field="o.source_id.name"/> (Odoo <span t-field="o.source_version"/>)</div>
+                    <div class="col-3"><strong>New database</strong><br/>
+                        Odoo <span t-field="o.target_version"/></div>
+                    <div class="col-3"><strong>Profile</strong><br/><span t-field="o.profile_id.name"/></div>
+                    <div class="col-3"><strong>Finished</strong><br/><span t-field="o.date_end"/></div>
+                </div>
+
+                <table class="table table-sm o_main_table mb-4">
+                    <thead>
+                        <tr>
+                            <th>Overall score</th>
+                            <th class="text-end">Items checked</th>
+                            <th class="text-end">Errors</th>
+                            <th class="text-end">Warnings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong t-out="'%.1f %%' % data['score'] if data['score'] is not None else '-'"/></td>
+                            <td class="text-end" t-out="data['checked']"/>
+                            <td class="text-end text-danger" t-out="data['errors']"/>
+                            <td class="text-end text-warning" t-out="data['warnings']"/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Score per area</h4>
+                <table class="table table-sm mb-4">
+                    <thead>
+                        <tr>
+                            <th>Area</th>
+                            <th class="text-end">Score</th>
+                            <th class="text-end">Models</th>
+                            <th class="text-end">Checked</th>
+                            <th class="text-end">Errors</th>
+                            <th class="text-end">Warnings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data['areas']" t-as="area">
+                            <td t-out="area['label']"/>
+                            <td class="text-end">
+                                <strong t-out="'%.1f %%' % area['score'] if area['score'] is not None else '-'"/>
+                            </td>
+                            <td class="text-end" t-out="area['models']"/>
+                            <td class="text-end" t-out="area['checked']"/>
+                            <td class="text-end" t-out="area['errors']"/>
+                            <td class="text-end" t-out="area['warnings']"/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Findings by check</h4>
+                <table class="table table-sm mb-4">
+                    <thead>
+                        <tr><th>Check</th><th class="text-end">Errors</th><th class="text-end">Warnings</th><th class="text-end">Info</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data['checks']" t-as="check">
+                            <td t-out="check['label']"/>
+                            <td class="text-end" t-out="check['error']"/>
+                            <td class="text-end" t-out="check['warning']"/>
+                            <td class="text-end" t-out="check['info']"/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <t t-set="issues" t-value="o.result_ids.filtered(lambda r: r.severity == 'error')[:100]"/>
+                <h4 t-if="issues" style="page-break-before: always;">Errors (first 100)</h4>
+                <table t-if="issues" class="table table-sm" style="font-size: 0.8em;">
+                    <thead>
+                        <tr><th>Model</th><th>Check</th><th>Record</th><th>Field</th><th>Old</th><th>New</th><th>Message</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="issues" t-as="r">
+                            <td t-field="r.model_name"/>
+                            <td t-field="r.check_type"/>
+                            <td t-field="r.record_key"/>
+                            <td t-field="r.field_name"/>
+                            <td t-field="r.old_value"/>
+                            <td t-field="r.new_value"/>
+                            <td t-field="r.message"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted small">The full list of findings is available in the XLSX export.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_audit_run">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="migration_auditor.report_audit_run_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

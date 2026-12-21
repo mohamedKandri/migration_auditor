@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_audit_mapping_tree" model="ir.ui.view">
+        <field name="name">migration.audit.mapping.tree</field>
+        <field name="model">migration.audit.mapping</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="version"/>
+                <field name="model"/>
+                <field name="change_type"/>
+                <field name="field" required="change_type in ('field_renamed', 'field_removed')"/>
+                <field name="new_field" required="change_type == 'field_renamed'"/>
+                <field name="new_model" required="change_type == 'model_renamed'" optional="show"/>
+                <field name="note"/>
+                <field name="origin" readonly="1" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_audit_mapping_search" model="ir.ui.view">
+        <field name="name">migration.audit.mapping.search</field>
+        <field name="model">migration.audit.mapping</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="model"/>
+                <field name="field"/>
+                <field name="new_field"/>
+                <filter name="filter_user" string="My entries" domain="[('origin', '=', 'user')]"/>
+                <filter name="filter_shipped" string="Shipped" domain="[('origin', '=', 'shipped')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_version" string="Version" context="{'group_by': 'version'}"/>
+                    <filter name="group_model" string="Model" context="{'group_by': 'model'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_audit_mapping" model="ir.actions.act_window">
+        <field name="name">Field Mapping</field>
+        <field name="res_model">migration.audit.mapping</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Explain renamed and removed fields</p>
+            <p>Each entry says what changed in one Odoo version. Audits from version A to B
+               apply every entry of the versions after A, up to B.</p>
+        </field>
+    </record>
+
+    <record id="action_server_reload_mapping" model="ir.actions.server">
+        <field name="name">Reload shipped mapping</field>
+        <field name="model_id" ref="model_migration_audit_mapping"/>
+        <field name="binding_model_id" ref="model_migration_audit_mapping"/>
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[(4, ref('migration_auditor.group_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_reload_shipped()</field>
+    </record>
+
+    <record id="action_url_export_mapping" model="ir.actions.act_url">
+        <field name="name">Export mapping (JSON)</field>
+        <field name="url">/migration_auditor/mapping.json</field>
+        <field name="target">self</field>
+    </record>
+</odoo>
