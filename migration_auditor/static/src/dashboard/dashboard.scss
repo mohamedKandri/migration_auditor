@@ -1,0 +1,128 @@
+.o_ma_dashboard {
+    --ma-error: #dc3c3d;
+    --ma-warning: #fbb315;
+    --ma-success: #0aac23;
+    --ma-line: #{$border-color};
+    background: $o-view-background-color;
+    font-variant-numeric: proportional-nums;
+
+    .o_ma_page {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 20px 24px 48px;
+    }
+
+    h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+    h2 { font-size: 18px; font-weight: 700; }
+
+    .o_ma_error { color: var(--ma-error); }
+    .o_ma_warning { color: var(--ma-warning); }
+    .o_ma_note { font-size: 13px; font-weight: 400; color: $text-muted; }
+
+    .o_ma_picker {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        label { font-weight: 600; }
+        select { max-width: 460px; }
+    }
+
+    // The answer comes first: can this migration go live?
+    .o_ma_verdict {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 24px 48px;
+        align-items: center;
+        padding: 28px 32px;
+        border-radius: 8px;
+        color: #fff;
+        background: #38424f;
+
+        h1 { font-size: 40px; line-height: 1.1; font-weight: 800; color: inherit; }
+        p { margin-top: 10px; font-size: 16px; }
+        &.o_ma_tone_error { background: #b3262b; }
+        &.o_ma_tone_success { background: #0b6b1c; }
+        &.o_ma_tone_warning { color: #0b0b0b; background: var(--ma-warning); }
+    }
+    .o_ma_facts {
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        div { display: grid; grid-template-columns: 100px minmax(0, 260px); gap: 12px; }
+        dt { font-weight: 400; }
+        dd { font-weight: 700; overflow-wrap: anywhere; }
+    }
+    .o_ma_progress {
+        height: 8px;
+        max-width: 480px;
+        margin-top: 18px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.25);
+        span { display: block; height: 100%; border-radius: 4px; background: #fff; transition: width 0.3s; }
+    }
+
+    .o_ma_stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 8px 0 24px;
+        border-bottom: 1px solid var(--ma-line);
+
+        > * { padding: 18px 16px; text-align: left; color: inherit; background: none; border: 0; border-radius: 6px 6px 0 0; }
+        > button:enabled:hover { background: $gray-100; }
+        .o_ma_label { display: block; font-size: 14px; }
+        strong { display: block; font-size: 32px; line-height: 1.2; font-weight: 700; }
+    }
+
+    .o_ma_card {
+        margin-bottom: 32px;
+        > header { display: flex; justify-content: space-between; align-items: center; min-height: 34px; margin-bottom: 6px; }
+        .btn-link { padding: 0; font-weight: 600; text-align: left; }
+    }
+    .o_ma_legend { display: flex; gap: 14px; font-size: 13px; }
+
+    .o_ma_issues {
+        list-style: none;
+        li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ma-line); }
+        li > .fa { width: 18px; font-size: 17px; text-align: center; }
+        .o_ma_issue_text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        strong { display: block; font-weight: 600; }
+        span { font-size: 13px; color: $text-muted; }
+        .btn { white-space: nowrap; }
+    }
+
+    .o_ma_columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 48px;
+    }
+    .o_ma_table {
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+        th, td { padding: 9px 0; border-top: 1px solid var(--ma-line); }
+        thead th { border-top: 0; font-size: 13px; font-weight: 400; color: $text-muted; }
+        tbody th { font-weight: 600; padding-right: 12px; }
+        .o_ma_num { width: 1%; padding-left: 16px; text-align: right; white-space: nowrap; }
+        .o_ma_bar_cell { width: 38%; }
+    }
+    .o_ma_bar {
+        display: flex;
+        gap: 2px;
+        span { height: 12px; min-width: 4px; }
+        span:last-child { border-radius: 0 4px 4px 0; }
+    }
+    .o_ma_bar_error { background: var(--ma-error); }
+    .o_ma_bar_warning { background: var(--ma-warning); }
+
+    .o_ma_empty { padding: 80px 24px; text-align: center; p { margin: 8px 0 20px; } }
+
+    @include media-breakpoint-down(lg) {
+        .o_ma_verdict, .o_ma_columns { grid-template-columns: minmax(0, 1fr); }
+    }
+    @include media-breakpoint-down(md) {
+        .o_ma_page { padding: 16px 16px 40px; }
+        .o_ma_verdict { padding: 22px 20px; h1 { font-size: 30px; } }
+        .o_ma_stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .o_ma_table .o_ma_bar_cell { width: 22%; }
+    }
+}

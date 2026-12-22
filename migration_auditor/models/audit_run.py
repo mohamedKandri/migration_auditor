@@ -21,6 +21,7 @@ RUN_STATES = [
     ("failed", "Failed"),
     ("cancelled", "Cancelled"),
 ]
+DASHBOARD_ISSUES = 6  # findings listed on the dashboard
 CRON_TIME_BUDGET = 45  # seconds of work per cron call
 
 
@@ -117,10 +118,11 @@ class MigrationAuditRun(models.Model):
         return self.action_open_dashboard()
 
     def action_open_dashboard(self):
-        """The OWL dashboard (static/src/dashboard/) is not built yet: show the
-        findings list until it is."""
         self.ensure_one()
-        return self.action_view_results()
+        action = self.env["ir.actions.client"]._for_xml_id(
+            "migration_auditor.action_audit_dashboard")
+        action["params"] = {"run_id": self.id}
+        return action
 
     def action_view_results(self):
         self.ensure_one()
@@ -222,17 +224,19 @@ class MigrationAuditRun(models.Model):
     @api.model
     def get_dashboard_data(self, run_id=False):
         runs = self.search([], limit=20)
-        run = self.browse(run_id).exists() if run_id else \
-            (runs.filtered(lambda r: r.state == "done")[:1] or runs[:1])
+        run = self.browse(run_id or []).exists() or \
+            runs.filtered(lambda r: r.state == "done")[:1] or runs[:1]
+        if run:
+            run.check_access_rule("read")
+            runs |= run  # an older audit than the ones listed
         data = {
-            "runs": [{"id": r.id, "name": r.name, "state": r.state,
+            "runs": [{"id": r.id, "name": r.name, "state": r.state, "profile": r.profile_id.name,
                       "date": fields.Datetime.to_string(r.date_start or r.create_date)}
                      for r in runs],
             "run": False,
         }
         if not run:
             return data
-        run.check_access_rule("read")
         area_labels = dict(presets.AREAS)
         check_labels = dict(self.env["migration.audit.result"]._fields["check_type"]
                             ._description_selection(self.env))
@@ -250,14 +254,19 @@ class MigrationAuditRun(models.Model):
             area["score"] = score(area["checked"], area["errors"], area["warnings"])
         order = [code for code, _label in presets.AREAS]
         groups = self.env["migration.audit.result"].read_group(
-            [("run_id", "=", run.id)], ["check_type"], ["check_type", "severity"], lazy=False)
+            [("run_id", "=", run.id)], ["overflow_count:sum"], ["check_type", "severity"],
+            lazy=False)
         checks = {}
         for group in groups:
             row = checks.setdefault(group["check_type"], {
                 "check": group["check_type"],
                 "label": check_labels.get(group["check_type"], group["check_type"]),
-                "error": 0, "warning": 0, "info": 0})
+                "error": 0, "warning": 0, "info": 0, "hidden": 0})
+            row["hidden"] += group["overflow_count"] or 0
             row[group["severity"]] = group["__count"]
+        issues = self.env["migration.audit.result"].search([
+            ("run_id", "=", run.id), ("severity", "in", ("error", "warning"))],
+            order="severity_rank, id", limit=DASHBOARD_ISSUES)
         data["run"] = {
             "id": run.id, "name": run.name, "state": run.state,
             "progress": round(run.progress, 1),
@@ -277,6 +286,12 @@ class MigrationAuditRun(models.Model):
                 "progress": round(line.progress, 1), "checked": line.checked_count,
                 "errors": line.error_count, "warnings": line.warning_count,
             } for line in run.line_ids.sorted("sequence")],
+            "issues": [{
+                "id": issue.id, "severity": issue.severity, "message": issue.message,
+                "model": issue.model_name, "record": issue.record_key or "",
+                "old_value": issue.old_value or "", "new_value": issue.new_value or "",
+                "has_record": issue.has_record,
+            } for issue in issues],
             "log": run.log or "",
         }
         return data

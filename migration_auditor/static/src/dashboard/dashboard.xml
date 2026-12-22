@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="migration_auditor.Bar">
+        <span class="o_ma_bar" aria-hidden="true">
+            <span t-if="errors" class="o_ma_bar_error" t-att-style="width(errors, max)"/>
+            <span t-if="warnings" class="o_ma_bar_warning" t-att-style="width(warnings, max)"/>
+        </span>
+    </t>
+
+    <t t-name="migration_auditor.Legend">
+        <div class="o_ma_legend">
+            <span><i class="fa fa-times-circle o_ma_error"/> Errors</span>
+            <span><i class="fa fa-exclamation-triangle o_ma_warning"/> Warnings</span>
+        </div>
+    </t>
+
+    <t t-name="migration_auditor.Dashboard">
+        <Layout display="{ controlPanel: {} }" className="'o_ma_dashboard overflow-auto h-100'">
+            <t t-set-slot="layout-buttons">
+                <t t-if="run">
+                    <button type="button" class="btn btn-primary" t-on-click="openIssues">See findings</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="openRun">Open audit</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="printPdf">PDF</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="exportXlsx">XLSX</button>
+                </t>
+            </t>
+
+            <div t-if="!run" class="o_ma_empty">
+                <h2>No audit yet</h2>
+                <p>Create an audit and start it: its results are shown here.</p>
+                <button type="button" class="btn btn-primary" t-on-click="openRuns">Go to audits</button>
+            </div>
+
+            <div t-else="" class="o_ma_page">
+                <div class="o_ma_picker">
+                    <label for="o_ma_run">Audit</label>
+                    <select id="o_ma_run" class="form-select" t-on-change="onSelectRun">
+                        <option t-foreach="state.runs" t-as="item" t-key="item.id" t-att-value="item.id"
+                                t-att-selected="item.id === run.id">
+                            <t t-esc="item.name"/> · <t t-esc="item.profile"/>
+                        </option>
+                    </select>
+                </div>
+
+                <section t-attf-class="o_ma_verdict o_ma_tone_{{verdict.tone}}" aria-live="polite">
+                    <div class="o_ma_verdict_main">
+                        <h1><i t-attf-class="fa {{verdictIcon}}" aria-hidden="true"/> <t t-esc="verdict.title"/></h1>
+                        <p t-esc="verdict.text"/>
+                        <div t-if="isActive" class="o_ma_progress" role="progressbar" aria-valuemin="0"
+                             aria-valuemax="100" t-att-aria-valuenow="run.progress">
+                            <span t-att-style="width(run.progress, 100)"/>
+                        </div>
+                    </div>
+                    <dl class="o_ma_facts">
+                        <div t-if="run.source_version">
+                            <dt>Migration</dt>
+                            <dd>Odoo <t t-esc="version(run.source_version)"/> <i class="fa fa-long-arrow-right" aria-label="to"/> <t t-esc="version(run.target_version)"/></dd>
+                        </div>
+                        <div><dt>Old database</dt><dd t-esc="run.source"/></div>
+                        <div><dt>Profile</dt><dd t-esc="run.profile"/></div>
+                        <div t-if="run.date_end"><dt>Finished</dt><dd t-esc="date(run.date_end)"/></div>
+                    </dl>
+                </section>
+
+                <t t-if="showResults">
+                    <section class="o_ma_stats">
+                        <button type="button" t-att-disabled="!run.errors" t-on-click="() => this.openSeverity('error')">
+                            <span class="o_ma_label"><i class="fa fa-times-circle o_ma_error"/> Errors</span>
+                            <strong t-esc="integer(run.errors)"/>
+                        </button>
+                        <button type="button" t-att-disabled="!run.warnings" t-on-click="() => this.openSeverity('warning')">
+                            <span class="o_ma_label"><i class="fa fa-exclamation-triangle o_ma_warning"/> Warnings</span>
+                            <strong t-esc="integer(run.warnings)"/>
+                        </button>
+                        <div>
+                            <span class="o_ma_label">Items checked</span>
+                            <strong t-esc="integer(run.checked)"/>
+                        </div>
+                        <div title="100 % means no difference. Each error costs one checked item, each warning half of one.">
+                            <span class="o_ma_label">Score</span>
+                            <strong t-esc="score(run.score)"/>
+                        </div>
+                    </section>
+
+                    <section t-if="run.issues.length" class="o_ma_card">
+                        <header><h2>Look at these first</h2></header>
+                        <ul class="o_ma_issues">
+                            <li t-foreach="run.issues" t-as="issue" t-key="issue.id">
+                                <i t-if="issue.severity === 'error'" class="fa fa-times-circle o_ma_error" role="img" aria-label="Error"/>
+                                <i t-else="" class="fa fa-exclamation-triangle o_ma_warning" role="img" aria-label="Warning"/>
+                                <div class="o_ma_issue_text">
+                                    <strong t-esc="issue.message"/>
+                                    <span>
+                                        <t t-esc="issue.model"/>
+                                        <t t-if="issue.record"> · <t t-esc="issue.record"/></t>
+                                        <t t-if="issue.old_value or issue.new_value"> · <t t-esc="issue.old_value or '–'"/> <i class="fa fa-long-arrow-right" aria-label="became"/> <t t-esc="issue.new_value or '–'"/></t>
+                                    </span>
+                                </div>
+                                <button t-if="issue.has_record" type="button" class="btn btn-secondary btn-sm"
+                                        t-on-click="() => this.openRecord(issue)">Open record</button>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <div class="o_ma_columns">
+                        <section class="o_ma_card">
+                            <header><h2>By area</h2><t t-call="migration_auditor.Legend"/></header>
+                            <table class="o_ma_table">
+                                <thead><tr>
+                                    <th>Area</th><th class="o_ma_bar_cell"><span class="visually-hidden">Errors and warnings</span></th>
+                                    <th class="o_ma_num">Errors</th><th class="o_ma_num">Warnings</th>
+                                    <th class="o_ma_num">Score</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="run.areas" t-as="area" t-key="area.area"
+                                        t-att-title="barTitle(area.label, area.errors, area.warnings)">
+                                        <th scope="row">
+                                            <button t-if="area.errors or area.warnings" type="button" class="btn btn-link" t-on-click="() => this.openArea(area)" t-esc="area.label"/>
+                                            <t t-else="" t-esc="area.label"/>
+                                        </th>
+                                        <td class="o_ma_bar_cell">
+                                            <t t-call="migration_auditor.Bar">
+                                                <t t-set="errors" t-value="area.errors"/>
+                                                <t t-set="warnings" t-value="area.warnings"/>
+                                                <t t-set="max" t-value="maxArea"/>
+                                            </t>
+                                        </td>
+                                        <td class="o_ma_num" t-esc="integer(area.errors)"/>
+                                        <td class="o_ma_num" t-esc="integer(area.warnings)"/>
+                                        <td class="o_ma_num" t-esc="score(area.score)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </section>
+
+                        <section class="o_ma_card">
+                            <header><h2>By check</h2><t t-if="checksWithIssues.length" t-call="migration_auditor.Legend"/></header>
+                            <p t-if="!checksWithIssues.length" class="o_ma_note">No check found an error or a warning.</p>
+                            <table t-else="" class="o_ma_table">
+                                <thead><tr>
+                                    <th>Check</th><th class="o_ma_bar_cell"><span class="visually-hidden">Errors and warnings</span></th>
+                                    <th class="o_ma_num">Errors</th><th class="o_ma_num">Warnings</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="checksWithIssues" t-as="check" t-key="check.check"
+                                        t-att-title="barTitle(check.label, check.error, check.warning)">
+                                        <th scope="row">
+                                            <button type="button" class="btn btn-link" t-on-click="() => this.openCheck(check)" t-esc="check.label"/>
+                                            <div t-if="check.hidden" class="o_ma_note"><t t-esc="integer(check.hidden)"/> more not listed</div>
+                                        </th>
+                                        <td class="o_ma_bar_cell">
+                                            <t t-call="migration_auditor.Bar">
+                                                <t t-set="errors" t-value="check.error"/>
+                                                <t t-set="warnings" t-value="check.warning"/>
+                                                <t t-set="max" t-value="maxCheck"/>
+                                            </t>
+                                        </td>
+                                        <td class="o_ma_num" t-esc="integer(check.error)"/>
+                                        <td class="o_ma_num" t-esc="integer(check.warning)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </section>
+                    </div>
+                </t>
+            </div>
+        </Layout>
+    </t>
+</templates>
