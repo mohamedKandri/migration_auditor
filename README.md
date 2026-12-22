@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/mohamedKandri/migration_auditor/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamedKandri/migration_auditor/actions/workflows/tests.yml)
 
+**[Get it on the Odoo Apps Store](https://apps.odoo.com/apps/modules/17.0/migration_auditor)** (free, for Odoo 17)
+
 ![Dashboard of an audit that found 9 errors](migration_auditor/static/description/dashboard.png)
 
 **Migration Auditor** (`migration_auditor`) is an open-source Odoo 17 module that checks a
