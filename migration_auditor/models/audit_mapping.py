@@ -15,8 +15,8 @@ class MigrationAuditMapping(models.Model):
     _order = "version_major, model, field, id"
     _rec_name = "model"
 
-    version = fields.Char(required=True, help="Odoo version where the change happened, "
-                                               "e.g. 17.0")
+    version = fields.Char(required=True,
+                          help="Odoo version where the change happened, e.g. 17.0")
     version_major = fields.Integer(compute="_compute_version_major", store=True)
     model = fields.Char(string="Model (old name)", required=True)
     change_type = fields.Selection(

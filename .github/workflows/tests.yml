@@ -1,0 +1,51 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install flake8==7.5.0 pylint-odoo==10.1.0
+      - run: flake8 migration_auditor scripts
+      - run: pylint --rcfile=.pylintrc migration_auditor
+
+  odoo:
+    name: Odoo 17 tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U odoo" --health-interval 5s
+          --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the module and run its tests
+        run: |
+          set -o pipefail
+          docker run --rm --network host \
+            -e HOST=localhost -e USER=odoo -e PASSWORD=odoo \
+            -v "$PWD/migration_auditor:/mnt/extra-addons/migration_auditor:ro" \
+            odoo:17.0 odoo -d auditor_test -i migration_auditor --without-demo=all \
+            --test-tags /migration_auditor --stop-after-init --max-cron-threads=0 \
+            2>&1 | tee odoo.log
+      - name: Check that the tests really ran
+        run: grep -E "0 failed, 0 error\(s\) of [1-9][0-9]* tests" odoo.log
