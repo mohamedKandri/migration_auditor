@@ -107,19 +107,20 @@ class MigrationAuditRun(models.Model):
     def action_run_now(self):
         """Process the whole run in this request (small audits, demos)."""
         self.ensure_one()
-        if self.state in ("draft", "failed", "cancelled"):
-            self.action_start()
+        if self.state not in ("draft", "failed", "cancelled"):
+            # A queued or running audit belongs to the cron job: processing it
+            # here too would make two workers step the same lines.
+            raise UserError(_("This audit is already queued or running in the background. "
+                              "Wait for it to finish, or cancel it first."))
+        self.action_start()
         self.sudo()._process(deadline=None, commit=False)
         return self.action_open_dashboard()
 
     def action_open_dashboard(self):
+        """The OWL dashboard (static/src/dashboard/) is not built yet: show the
+        findings list until it is."""
         self.ensure_one()
-        return {
-            "type": "ir.actions.client",
-            "tag": "migration_auditor.dashboard",
-            "name": _("Audit dashboard"),
-            "context": {"run_id": self.id},
-        }
+        return self.action_view_results()
 
     def action_view_results(self):
         self.ensure_one()
@@ -127,7 +128,8 @@ class MigrationAuditRun(models.Model):
             "migration_auditor.action_audit_result")
         action["domain"] = [("run_id", "=", self.id)]
         action["context"] = {"search_default_filter_issues": 1,
-                             "search_default_group_area": 1}
+                             "search_default_group_area": 1,
+                             "hide_run": True}
         return action
 
     def action_export_xlsx(self):
@@ -170,10 +172,18 @@ class MigrationAuditRun(models.Model):
         run = self.sudo()
         if run.state not in ("queued", "running"):
             return
+        connector = None
         try:
             connector = run.source_id._get_connector()
             source_version = connector.version()
-        except (SourceError, UserError) as exc:
+        except Exception as exc:  # pylint: disable=broad-except
+            # Any setup error (bad URL, bad encryption key, unreachable host)
+            # fails this run only: it must never break the cron job for the
+            # other runs.
+            if not isinstance(exc, (SourceError, UserError)):
+                _logger.exception("Migration audit %s: cannot open the old database", run.id)
+            if connector is not None:
+                connector.close()
             run.write({"state": "failed", "date_end": fields.Datetime.now()})
             run._log(_("Cannot connect to the old database: %(error)s", error=exc))
             run._commit(commit)
@@ -356,14 +366,14 @@ class MigrationAuditRunLine(models.Model):
                         values["state"] = "done"
         except (SourceError, ValueError, AccessError, UserError) as exc:
             auditor.reset()
-            auditor.add("schema", "error", _("Audit of %(model)s stopped: %(error)s",
+            auditor.add("stopped", "error", _("Audit of %(model)s stopped: %(error)s",
                                              model=self.model_name, error=exc))
             values = {"state": "failed"}
             _logger.warning("Migration audit of %s failed: %s", self.model_name, exc)
         except Exception as exc:  # pylint: disable=broad-except
             _logger.exception("Migration audit of %s crashed", self.model_name)
             auditor.reset()
-            auditor.add("schema", "error", _("Audit of %(model)s crashed: %(error)s",
+            auditor.add("stopped", "error", _("Audit of %(model)s crashed: %(error)s",
                                              model=self.model_name, error=exc))
             values = {"state": "failed"}
         auditor.flush_overflow()

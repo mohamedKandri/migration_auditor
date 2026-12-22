@@ -11,6 +11,7 @@ CHECK_TYPES = [
     ("references", "Broken references"),
     ("schema", "Renamed / removed fields"),
     ("active", "Archived records"),
+    ("stopped", "Audit stopped"),
 ]
 SEVERITIES = [("error", "Error"), ("warning", "Warning"), ("info", "Info")]
 

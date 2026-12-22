@@ -7,19 +7,19 @@
             <tree create="0" edit="0" delete="0"
                   decoration-danger="severity == 'error'" decoration-warning="severity == 'warning'"
                   decoration-muted="severity == 'info'">
-                <field name="severity" widget="badge" decoration-danger="severity == 'error'"
+                <field name="run_id" width="170px" column_invisible="context.get('hide_run')" optional="hide"/>
+                <field name="severity" width="90px" widget="badge" decoration-danger="severity == 'error'"
                        decoration-warning="severity == 'warning'" decoration-info="severity == 'info'"/>
-                <field name="area" optional="show"/>
-                <field name="model_name"/>
-                <field name="check_type"/>
-                <field name="record_key"/>
-                <field name="field_name" optional="show"/>
-                <field name="old_value"/>
-                <field name="new_value"/>
-                <field name="message"/>
-                <field name="run_id" optional="hide"/>
+                <field name="area" width="95px" optional="show"/>
+                <field name="model_name" width="130px"/>
+                <field name="check_type" width="140px"/>
+                <field name="record_key" width="115px"/>
+                <field name="field_name" width="95px" optional="show"/>
+                <field name="old_value" width="110px"/>
+                <field name="new_value" width="110px"/>
+                <field name="message" width="360px" class="text-wrap"/>
                 <field name="has_record" column_invisible="True"/>
-                <button name="action_open_record" type="object" string="Open record"
+                <button name="action_open_record" type="object" title="Open record"
                         icon="fa-external-link" invisible="not has_record"/>
             </tree>
         </field>
@@ -80,6 +80,7 @@
                 <separator/>
                 <filter name="filter_linked" string="Linked to a record" domain="[('res_id', '!=', False)]"/>
                 <group expand="0" string="Group By">
+                    <filter name="group_run" string="Audit" context="{'group_by': 'run_id'}"/>
                     <filter name="group_area" string="Area" context="{'group_by': 'area'}"/>
                     <filter name="group_model" string="Model" context="{'group_by': 'model_name'}"/>
                     <filter name="group_check" string="Check" context="{'group_by': 'check_type'}"/>
@@ -104,6 +105,6 @@
         <field name="name">Findings</field>
         <field name="res_model">migration.audit.result</field>
         <field name="view_mode">tree,form,pivot</field>
-        <field name="context">{'search_default_filter_issues': 1}</field>
+        <field name="context">{'search_default_filter_issues': 1, 'search_default_group_run': 1}</field>
     </record>
 </odoo>

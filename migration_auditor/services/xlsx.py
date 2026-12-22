@@ -8,7 +8,10 @@ from . import presets
 
 def build_workbook(run):
     output = io.BytesIO()
-    book = xlsxwriter.Workbook(output, {"in_memory": True})
+    # Values come from the audited databases: never let a string such as
+    # "=HYPERLINK(...)" or "http://..." become a live formula or link
+    book = xlsxwriter.Workbook(output, {"in_memory": True, "strings_to_formulas": False,
+                                        "strings_to_urls": False})
     bold = book.add_format({"bold": True})
     title = book.add_format({"bold": True, "font_size": 14})
     header = book.add_format({"bold": True, "bg_color": "#1F3A5F", "font_color": "#FFFFFF",

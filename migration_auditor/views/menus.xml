@@ -4,8 +4,7 @@
               web_icon="migration_auditor,static/description/icon.png"
               groups="migration_auditor.group_auditor"/>
 
-    <menuitem id="menu_dashboard" name="Dashboard" parent="menu_root"
-              action="action_audit_dashboard" sequence="10"/>
+    <!-- Dashboard menu comes back with the OWL dashboard (static/src/dashboard/) -->
     <menuitem id="menu_runs" name="Audits" parent="menu_root"
               action="action_audit_run" sequence="20"/>
     <menuitem id="menu_results" name="Findings" parent="menu_root"

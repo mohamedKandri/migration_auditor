@@ -23,7 +23,14 @@ _logger = logging.getLogger(__name__)
 #: only counted, so a badly broken model cannot flood the database.
 FINDINGS_CAP = 500
 
-LABEL_FIELDS = ("complete_name", "name")
+#: Key index of the new database per run line, kept between the batches of
+#: one worker process. Indexing on a many2one key reads the whole audited
+#: domain, which must not happen again for every batch.
+_KEY_INDEX_CACHE = {}
+_KEY_INDEX_CACHE_SIZE = 4
+
+#: Marks a natural key shared by several records (cannot be matched).
+AMBIGUOUS = -1
 
 
 def parse_domain(text):
@@ -43,7 +50,9 @@ class LineAuditor:
     """Run the checks of one ``migration.audit.run.line``."""
 
     def __init__(self, env, connector, line, mapping):
-        self.env = env
+        # Read the new database like the connectors read the old one: in
+        # en_US and UTC, whatever the language of the user running the audit
+        self.env = env(context=dict(env.context, lang="en_US", tz="UTC"))
         self.conn = connector
         self.line = line
         self.mapping = mapping
@@ -122,12 +131,9 @@ class LineAuditor:
                 result.append(leaf)
         return result
 
-    def label_field(self, model_name):
-        fields = self.env[model_name]._fields
-        return next((f for f in LABEL_FIELDS if f in fields and fields[f].store), None)
-
     def new_m2o_labels(self, relation, ids):
-        """{id: label} for many2one values of the new database."""
+        """{id: label} for many2one values of the new database, built the same
+        way as the connector builds them for the old database."""
         ids = [i for i in set(ids) if i]
         if not ids:
             return {}
@@ -135,9 +141,16 @@ class LineAuditor:
         existing = records.exists()
         labels = {i: "#%s" % i for i in ids}
         if self.conn.m2o_mode == "label":
-            fname = self.label_field(relation)
+            # Use the field the old side used (name, complete_name, or a
+            # delegated name such as product.product.name), stored or not
+            fname = self.conn.label_field(relation)
+            if not fname:
+                return labels
+            if fname not in self.env[relation]._fields:
+                fname = None
             for record in existing:
-                labels[record.id] = record[fname] if fname else record.display_name
+                labels[record.id] = (record[fname] if fname else record.display_name) \
+                    or "#%s" % record.id
         else:
             for record in existing:
                 labels[record.id] = record.display_name
@@ -204,6 +217,14 @@ class LineAuditor:
             self.check_references()
         if not (line.check_missing or line.check_fields or line.check_active):
             return None
+        if line.match_strategy in ("xmlid", "xmlid_then_key") and \
+                not self.conn.can_read_xmlids():
+            self.add("missing", "warning",
+                     "External IDs of the old database cannot be read: the source user "
+                     "needs the 'Administration / Access Rights' group for that. %s" % (
+                         "Records are matched by natural key only."
+                         if line.match_strategy == "xmlid_then_key" and line.natural_key
+                         else "Records cannot be matched."))
         return old_total
 
     def check_schema(self):
@@ -402,15 +423,18 @@ class LineAuditor:
         self.checked += len(old_rows)
 
         matches = self._match(old_rows, strategy, keys)
+        self._report_unmatchable(matches)
 
         new_fnames = [new for _old, new, _t in compare]
         if line.check_active and has_active:
             new_fnames.append("active")
-        new_ids = [new_id for new_id, _label in matches.values() if new_id]
+        new_ids = [new_id for new_id, _label in matches.values() if new_id and new_id > 0]
         new_values = self.read_new(self.model.browse(new_ids), new_fnames) if new_ids else {}
 
         for row in old_rows:
             new_id, label = matches[row["id"]]
+            if new_id in (AMBIGUOUS, None):
+                continue  # counted by _report_unmatchable
             if not new_id:
                 if line.check_missing:
                     self.add("missing", "error", "Record missing in the new database",
@@ -453,8 +477,29 @@ class LineAuditor:
             return None
         return tuple(values)
 
+    def _report_unmatchable(self, matches):
+        """One info finding per batch for the records that cannot be matched
+        at all, instead of reporting each of them as missing."""
+        ambiguous = [label for new_id, label in matches.values() if new_id == AMBIGUOUS]
+        unmatched = [label for new_id, label in matches.values() if new_id is None]
+        if ambiguous:
+            examples = ", ".join(sorted(set(ambiguous))[:5])
+            self.add("missing", "info",
+                     "%d record(s) not compared: their natural key is not unique "
+                     "(e.g. %s). Use a more precise key or narrow the domain."
+                     % (len(ambiguous), examples))
+        if unmatched:
+            reason = ("they have no external ID, and the match strategy is 'External ID only'"
+                      if self.line.match_strategy == "xmlid"
+                      else "their natural key (%s) is empty" % (self.line.natural_key or "not set"))
+            self.add("missing", "info", "%d record(s) not compared: %s (old IDs: %s)" % (
+                len(unmatched), reason, ", ".join(unmatched[:5])))
+
     def _match(self, old_rows, strategy, keys):
-        """{old id: (new id or False, human readable key)}"""
+        """{old id: (new id, human readable key)}. The new id is ``False``
+        when the record is missing, :data:`AMBIGUOUS` when its key is not
+        unique and ``None`` when it has nothing to match on (no external ID,
+        or an empty natural key)."""
         result = {}
         pending = list(old_rows)
         if strategy in ("xmlid", "xmlid_then_key"):
@@ -469,8 +514,10 @@ class LineAuditor:
                     result[row["id"]] = (False, xmlid)
                 elif strategy == "xmlid_then_key" and keys:
                     still.append(row)
+                elif xmlid:
+                    result[row["id"]] = (False, xmlid)
                 else:
-                    result[row["id"]] = (False, xmlid or "#%s" % row["id"])
+                    result[row["id"]] = (None, "#%s" % row["id"])
             pending = still
         if strategy == "id":
             existing = set(self.model.browse([r["id"] for r in pending]).exists().ids)
@@ -480,11 +527,24 @@ class LineAuditor:
             return result
         if pending:
             old_keys = {row["id"]: self._old_key(row, keys) for row in pending}
-            index = self._find_by_key(keys, [k for k in old_keys.values() if k])
+            # Raw first-key values too, so that values with surrounding
+            # spaces are still found by the exact-match search
+            raw_first = {row.get(keys[0]) for row in pending if keys}
+            index = self._find_by_key(keys, [k for k in old_keys.values() if k], raw_first)
+            seen = {}
+            for key in old_keys.values():
+                if key:
+                    seen[key] = seen.get(key, 0) + 1
             for row in pending:
                 key = old_keys[row["id"]]
                 label = " / ".join(norm.display(v) for v in key) if key else "#%s" % row["id"]
-                result[row["id"]] = (index.get(key, False) if key else False, label)
+                if not key:
+                    new_id = None  # nothing to match on: not proof of a loss
+                elif seen[key] > 1:
+                    new_id = AMBIGUOUS  # several old records share this key
+                else:
+                    new_id = index.get(key, False)
+                result[row["id"]] = (new_id, label)
         return result
 
     def _find_by_xmlid(self, xmlids):
@@ -500,8 +560,9 @@ class LineAuditor:
         return {"%s.%s" % (r["module"], r["name"]): r["res_id"] for r in rows
                 if (r["module"], r["name"]) in pairs and r["res_id"] in existing}
 
-    def _find_by_key(self, keys, old_keys):
-        """{normalized key tuple: new id} for the given old keys."""
+    def _find_by_key(self, keys, old_keys, raw_first=()):
+        """{normalized key tuple: new id, or AMBIGUOUS when several new
+        records share the key} for the given old keys."""
         if not old_keys or not keys:
             return {}
         new_keys = [self.mapping.new_field(k) for k in keys]
@@ -509,15 +570,28 @@ class LineAuditor:
             raise SourceError("Natural key %s cannot be used: a key field is missing in the "
                               "new database" % ", ".join(keys))
         first, first_type = new_keys[0], self.new_fields[new_keys[0]].type
-        domain = []
         if first_type in ("char", "text", "selection", "integer", "date") and \
                 self.new_fields[first].store:
             values = {k[0] for k in old_keys if k[0] is not None}
+            values |= {v for v in raw_first if isinstance(v, str) and v}
             domain = [(first, "in", list(values))]
-        else:
-            # Composite labels (e.g. "[CODE] Product") cannot be searched
-            # reliably: index every new record within the audited domain.
-            domain = self.new_domain(self.domain())
+            # The new side is searched for these values only. A key shared by
+            # several records can only be seen if all of them are read, so
+            # search by value and not by batch-local records.
+            return self._build_index(domain, new_keys)
+        # Composite labels (e.g. "[CODE] Product") cannot be searched
+        # reliably: index every new record within the audited domain, once
+        # per line rather than once per batch.
+        cache_key = (self.env.cr.dbname, self.line.id, tuple(new_keys), self.line.domain)
+        index = _KEY_INDEX_CACHE.get(cache_key)
+        if index is None:
+            index = self._build_index(self.new_domain(self.domain()), new_keys)
+            while len(_KEY_INDEX_CACHE) >= _KEY_INDEX_CACHE_SIZE:
+                _KEY_INDEX_CACHE.pop(next(iter(_KEY_INDEX_CACHE)))
+            _KEY_INDEX_CACHE[cache_key] = index
+        return index
+
+    def _build_index(self, domain, new_keys):
         records = self.model.search(domain, order="id")
         rows = self.read_new(records, new_keys)
         index = {}
@@ -526,5 +600,5 @@ class LineAuditor:
             if values is None:
                 continue
             key = tuple(values.get(k) for k in new_keys)
-            index.setdefault(key, rid)
+            index[key] = AMBIGUOUS if key in index else rid
         return index

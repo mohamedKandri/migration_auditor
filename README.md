@@ -1,8 +1,9 @@
 # Migration Auditor for Odoo 17
 
 > **Status: work in progress.** The core engine, models, views, security, PDF report and
-> XLSX export are written. The items under [Roadmap](#roadmap) are not built yet, and the
-> module has **not been installed or tested on a running Odoo yet**.
+> XLSX export are written, and passed a first manual test on Odoo 16 → 17 with fictional data
+> ([results](docs/test-checklist.md)). There are no automated tests yet, and the items under
+> [Roadmap](#roadmap) are not built.
 
 **Migration Auditor** (`migration_auditor`) is an open-source Odoo 17 module that checks a
 database after a version upgrade (for example 16 → 17 or 13 → 17). It compares the new
@@ -131,8 +132,15 @@ edit `data/field_mappings.json` and run *Reload shipped mapping*.
 
 - PostgreSQL mode supports simple domains only (implicit AND, one-level many2one paths) and
   assumes the usual table names (`sale.order` → `sale_order`).
-- Matching on a many2one natural key indexes all new records of the audited domain, so it is
-  slower on very large models.
+- Matching on a many2one natural key indexes all new records of the audited domain. The index
+  is built once per model and kept in memory by the worker, so very large models need RAM.
+- Records whose natural key is not unique (for example draft invoices named `/`) are not
+  compared; the audit counts them in one info finding per batch.
+- In XML-RPC mode, the old database is read with the companies of the source user. Give that
+  user every company, or the counts and totals of the others are missing.
+- Totals grouped by a date are compared per month.
+- Over XML-RPC, reading external IDs needs the *Administration / Access Rights* group on the old
+  database (Odoo 16). Without it, records are matched by natural key only.
 - The shipped mapping is a starter list. Check it against your own modules.
 
 ## License

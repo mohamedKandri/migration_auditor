@@ -35,8 +35,30 @@ LABEL_COLUMNS = ("complete_name", "name")
 _VERSION_RE = re.compile(r"(\d+)\.(\d+)")
 
 
+#: XML-RPC fault codes of Odoo 13-17 (odoo/service: RPC_FAULT_CODE_*)
+FAULT_USER_ERROR = 2       # UserError, e.g. "Object x.y doesn't exist"
+FAULT_ACCESS_DENIED = 4    # AccessError
+
+
 class SourceError(Exception):
     """The old database cannot be reached or cannot answer a query."""
+
+    def __init__(self, message, code=None):
+        super().__init__(message)
+        self.code = code
+
+
+def fault_message(fault):
+    """Readable text of an XML-RPC fault: the whole message of a user or
+    access error (its first line alone says little), the last line of a
+    server traceback."""
+    lines = [line.strip() for line in (fault.faultString or "").strip().splitlines()
+             if line.strip()]
+    if not lines:
+        return "Unknown error (code %s)" % fault.faultCode
+    if lines[0].startswith("Traceback"):
+        return lines[-1]
+    return " ".join(lines)[:500]
 
 
 def parse_major(version):
@@ -88,6 +110,15 @@ class BaseConnector:
         """{group label (or None): sum}"""
         raise NotImplementedError
 
+    def label_field(self, model):
+        """Field whose value labels many2one targets of ``model`` (``label``
+        mode only). ``None`` means records are labelled ``#id``."""
+        return None
+
+    def can_read_xmlids(self):
+        """Whether external IDs of the old database can be read."""
+        return True
+
     def close(self):
         """Release resources (connections)."""
 
@@ -125,27 +156,36 @@ class XmlRpcConnector(BaseConnector):
     m2o_mode = "display_name"
 
     def __init__(self, url, database, login, password, timeout=60):
-        self.url = (url or "").rstrip("/")
+        self.url = (url or "").strip().rstrip("/")
+        if not self.url.lower().startswith(("http://", "https://")):
+            raise SourceError("The server URL must start with http:// or https:// (got %r)"
+                              % self.url)
         self.database = database
         self.login = login
         self._password = password
-        transport_cls = (_TimeoutSafeTransport if self.url.startswith("https")
+        transport_cls = (_TimeoutSafeTransport if self.url.lower().startswith("https")
                          else _TimeoutTransport)
-        self._common = xmlrpc.client.ServerProxy(
-            "%s/xmlrpc/2/common" % self.url, transport=transport_cls(timeout),
-            allow_none=True)
-        self._object = xmlrpc.client.ServerProxy(
-            "%s/xmlrpc/2/object" % self.url, transport=transport_cls(timeout),
-            allow_none=True)
+        try:
+            self._common = xmlrpc.client.ServerProxy(
+                "%s/xmlrpc/2/common" % self.url, transport=transport_cls(timeout),
+                allow_none=True)
+            self._object = xmlrpc.client.ServerProxy(
+                "%s/xmlrpc/2/object" % self.url, transport=transport_cls(timeout),
+                allow_none=True)
+        except (OSError, ValueError) as exc:
+            raise SourceError("Invalid server URL %r: %s" % (self.url, exc)) from exc
         self._uid = None
         self._version = None
+        self._company_ids = None
+        self._fields = {}
+        self._xmlids_readable = None
 
     # -- low level -----------------------------------------------------
     def _call(self, func, *args):
         try:
             return func(*args)
         except xmlrpc.client.Fault as exc:
-            raise SourceError(exc.faultString.strip().splitlines()[-1]) from exc
+            raise SourceError(fault_message(exc), code=exc.faultCode) from exc
         except (OSError, socket.timeout, xmlrpc.client.ProtocolError) as exc:
             raise SourceError("Cannot reach %s: %s" % (self.url, exc)) from exc
 
@@ -160,6 +200,17 @@ class XmlRpcConnector(BaseConnector):
             self._uid = uid
         return self._uid
 
+    @property
+    def company_ids(self):
+        """Every company of the source user. Sent as ``allowed_company_ids`` so
+        that multi-company record rules do not hide the other companies."""
+        if self._company_ids is None:
+            rows = self._call(self._object.execute_kw, self.database, self.uid,
+                              self._password, "res.users", "read", [[self.uid]],
+                              {"fields": ["company_ids"]})
+            self._company_ids = list(rows[0].get("company_ids") or []) if rows else []
+        return self._company_ids
+
     def execute(self, model, method, args=None, kwargs=None):
         if method not in READ_METHODS:
             raise SourceError("Method %r is not allowed: the source is read-only" % method)
@@ -167,6 +218,8 @@ class XmlRpcConnector(BaseConnector):
         context = dict(kwargs.pop("context", None) or {})
         context.setdefault("active_test", False)
         context.setdefault("lang", "en_US")
+        if self.company_ids:
+            context.setdefault("allowed_company_ids", self.company_ids)
         kwargs["context"] = context
         return self._call(self._object.execute_kw, self.database, self.uid,
                           self._password, model, method, args or [], kwargs)
@@ -180,30 +233,58 @@ class XmlRpcConnector(BaseConnector):
             self.uid  # pylint: disable=pointless-statement
         return self._version
 
+    # ir.model, ir.model.fields and ir.model.data need the "Access Rights"
+    # group from Odoo 16 on, so models and fields are read with fields_get,
+    # which any user who can read the model may call.
     def model_exists(self, model):
-        return bool(self.execute("ir.model", "search_count", [[("model", "=", model)]]))
+        try:
+            self._fields_get(model)
+        except SourceError as exc:
+            if exc.code == FAULT_USER_ERROR:
+                return False  # "Object x.y doesn't exist", in the user's language
+            if exc.code == FAULT_ACCESS_DENIED:
+                raise SourceError("The source user cannot read %s in the old database: %s"
+                                  % (model, exc), code=exc.code) from exc
+            raise
+        return True
+
+    def _fields_get(self, model):
+        if model not in self._fields:
+            self._fields[model] = self.execute(model, "fields_get", [], {
+                "attributes": ["type", "relation", "store", "required", "string"]})
+        return self._fields[model]
 
     def fields_info(self, model):
-        rows = self.execute("ir.model.fields", "search_read", [[("model", "=", model)]], {
-            "fields": ["name", "ttype", "relation", "store", "required",
-                       "field_description"]})
         return {
-            row["name"]: {
-                "type": row["ttype"],
-                "relation": row["relation"] or False,
-                "store": row["store"],
-                "required": row["required"],
-                "string": row["field_description"],
+            name: {
+                "type": info.get("type"),
+                "relation": info.get("relation") or False,
+                "store": bool(info.get("store")),
+                "required": bool(info.get("required")),
+                "string": info.get("string"),
             }
-            for row in rows
+            for name, info in self._fields_get(model).items()
         }
+
+    def can_read_xmlids(self):
+        if self._xmlids_readable is None:
+            try:
+                self.execute("ir.model.data", "search_count", [[("id", "=", 0)]])
+                self._xmlids_readable = True
+            except SourceError as exc:
+                if exc.code != FAULT_ACCESS_DENIED:
+                    raise
+                self._xmlids_readable = False
+        return self._xmlids_readable
 
     def count(self, model, domain=None):
         return self.execute(model, "search_count", [domain or []])
 
     def search_read(self, model, fields, domain=None, offset=0, limit=None,
                     order="id"):
-        kwargs = {"fields": list(fields), "offset": offset, "order": order}
+        # Never send an empty list: Odoo would read every field, and computing
+        # some of them (signup tokens of contacts) WRITES to the old database
+        kwargs = {"fields": list(fields) or ["id"], "offset": offset, "order": order}
         if limit:
             kwargs["limit"] = limit
         rows = self.execute(model, "search_read", [domain or []], kwargs)
@@ -215,7 +296,7 @@ class XmlRpcConnector(BaseConnector):
         return rows
 
     def xmlids(self, model, ids):
-        if not ids:
+        if not ids or not self.can_read_xmlids():
             return {}
         rows = self.execute("ir.model.data", "search_read", [[
             ("model", "=", model), ("res_id", "in", list(ids))]], {
@@ -227,7 +308,12 @@ class XmlRpcConnector(BaseConnector):
 
     def sum_group(self, model, field, groupby=None, domain=None):
         groupbys = [groupby] if groupby else []
-        rows = self.execute(model, "read_group", [domain or [], [field], groupbys], {
+        # The sum of no values is None, which Odoo cannot send over XML-RPC
+        # (the whole call fails): only sum records that hold a value
+        domain = list(domain or []) + [(field, "!=", False)]
+        if not self.count(model, domain):
+            return {} if groupby else {None: 0.0}
+        rows = self.execute(model, "read_group", [domain, [field], groupbys], {
             "lazy": False})
         result = {}
         for row in rows:
@@ -285,24 +371,54 @@ class PostgresConnector(BaseConnector):
         return model.replace(".", "_")
 
     def _table_columns(self, table):
+        """{column name: data type} of a table."""
         if table not in self._columns:
             rows = self._fetch(
-                "SELECT column_name FROM information_schema.columns "
+                "SELECT column_name, data_type FROM information_schema.columns "
                 "WHERE table_schema = current_schema() AND table_name = %s", (table,))
-            self._columns[table] = {row[0] for row in rows}
+            self._columns[table] = dict(rows)
         return self._columns[table]
 
-    def _label_column(self, table):
-        if table not in self._labels:
-            columns = self._table_columns(table)
-            self._labels[table] = next((c for c in LABEL_COLUMNS if c in columns), None)
-        return self._labels[table]
+    def _value_sql(self, table, column):
+        """SQL for a column's value: translatable columns (jsonb, Odoo >= 16)
+        are read in en_US, like the XML-RPC connector does."""
+        if self._table_columns(table).get(column) == "jsonb":
+            return sql.SQL("({}->>'en_US')").format(sql.Identifier(column))
+        return sql.Identifier(column)
+
+    def _label_spec(self, model):
+        """(column, table holding it, many2one column joining to that table)
+        used to label records of ``model``; (None, None, None) if none."""
+        if model not in self._labels:
+            self._labels[model] = self._find_label_spec(model)
+        return self._labels[model]
+
+    def _find_label_spec(self, model):
+        table = self.table(model)
+        columns = self._table_columns(table)
+        fields = self.fields_info(model)
+        for fname in LABEL_COLUMNS:
+            if fname in columns:
+                return fname, table, None
+            # Delegated field (_inherits), e.g. product.product.name lives in
+            # product_template and is reached through product_tmpl_id
+            head, _sep, tail = ((fields.get(fname) or {}).get("related") or "").partition(".")
+            parent = (fields.get(head) or {}).get("relation")
+            if tail == fname and head in columns and parent:
+                parent_table = self.table(parent)
+                if fname in self._table_columns(parent_table):
+                    return fname, parent_table, head
+        return None, None, None
+
+    def label_field(self, model):
+        return self._label_spec(model)[0]
 
     def _where(self, model, domain):
         """Translate a simple domain (implicit AND, one-level dotted paths)."""
         clauses, params = [], []
         fields = self.fields_info(model)
-        columns = self._table_columns(self.table(model))
+        table = self.table(model)
+        columns = self._table_columns(table)
         for leaf in domain or []:
             if leaf == "&":
                 continue
@@ -310,20 +426,21 @@ class PostgresConnector(BaseConnector):
                 raise SourceError("Domain operator %r is not supported in PostgreSQL mode; "
                                   "use XML-RPC mode or a simpler domain" % (leaf,))
             path, operator, value = leaf
-            column, closing = self._column_for(model, path, fields, columns)
-            clause, clause_params = self._leaf_sql(column, closing, operator, value)
-            clauses.append(clause)
+            column, prefix, closing = self._column_for(model, table, path, fields, columns)
+            clause, clause_params = self._leaf_sql(column, operator, value)
+            clauses.append(sql.SQL("{}{}{}").format(prefix, clause, closing))
             params.extend(clause_params)
         if not clauses:
             return sql.SQL("TRUE"), []
         return sql.SQL(" AND ").join(clauses), params
 
-    def _column_for(self, model, path, fields, columns):
-        """Return (column expression, closing SQL) for a domain path."""
+    def _column_for(self, model, table, path, fields, columns):
+        """Return (column expression, prefix SQL, closing SQL) for a domain
+        path; the leaf condition goes between prefix and closing."""
         if "." not in path:
             if path not in columns:
                 raise SourceError("Field %s.%s is not stored in the old database" % (model, path))
-            return sql.Identifier(path), sql.SQL("")
+            return self._value_sql(table, path), sql.SQL(""), sql.SQL("")
         head, tail = path.split(".", 1)
         info = fields.get(head) or {}
         if info.get("type") != "many2one" or "." in tail:
@@ -333,35 +450,53 @@ class PostgresConnector(BaseConnector):
         if tail not in self._table_columns(rel_table):
             raise SourceError("Field %s.%s is not stored" % (info["relation"], tail))
         # e.g. location_id IN (SELECT id FROM stock_location WHERE usage = %s)
-        column = sql.SQL("{} IN (SELECT id FROM {} WHERE {}").format(
-            sql.Identifier(head), sql.Identifier(rel_table), sql.Identifier(tail))
-        return column, sql.SQL(")")
+        prefix = sql.SQL("{} IN (SELECT id FROM {} WHERE ").format(
+            sql.Identifier(head), sql.Identifier(rel_table))
+        return self._value_sql(rel_table, tail), prefix, sql.SQL(")")
 
     @staticmethod
-    def _leaf_sql(column, closing, operator, value):
+    def _leaf_sql(column, operator, value):
+        """SQL for one condition, with the same NULL handling as the ORM:
+        negative operators (!=, not in, not like) also match empty values."""
         operators = {"=": "=", "!=": "<>", "<": "<", ">": ">", "<=": "<=", ">=": ">=",
                      "like": "LIKE", "ilike": "ILIKE", "not like": "NOT LIKE",
                      "not ilike": "NOT ILIKE"}
+        negative = operator in ("!=", "not in", "not like", "not ilike")
         if operator in ("in", "not in"):
             values = list(value or [])
+            empty = False in values or None in values
+            values = [v for v in values if v is not False and v is not None]
+            parts, params = [], []
+            if operator == "in":
+                if values:
+                    parts.append(sql.SQL("{} = ANY(%s)").format(column))
+                    params.append(values)
+                if empty:
+                    parts.append(sql.SQL("{} IS NULL").format(column))
+                if not parts:
+                    return sql.SQL("FALSE"), []
+                return sql.SQL("({})").format(sql.SQL(" OR ").join(parts)), params
             if not values:
-                return (sql.SQL("FALSE") if operator == "in" else sql.SQL("TRUE")), []
-            sql_op = sql.SQL("= ANY(%s)") if operator == "in" else sql.SQL("<> ALL(%s)")
-            return sql.SQL("{} {}{}").format(column, sql_op, closing), [values]
+                return (sql.SQL("{} IS NOT NULL").format(column) if empty
+                        else sql.SQL("TRUE")), []
+            clause = sql.SQL("({} IS NULL OR {} <> ALL(%s))").format(column, column)
+            if empty:
+                clause = sql.SQL("({} IS NOT NULL AND {} <> ALL(%s))").format(column, column)
+            return clause, [values]
         if operator not in operators:
             raise SourceError("Operator %r is not supported in PostgreSQL mode" % operator)
         if value is False or value is None:
             # Booleans are stored as false, other types as NULL
             if operator == "=":
-                return sql.SQL("COALESCE({}::text, 'false') = 'false'{}").format(
-                    column, closing), []
+                return sql.SQL("COALESCE({}::text, 'false') = 'false'").format(column), []
             if operator == "!=":
-                return sql.SQL("COALESCE({}::text, 'false') <> 'false'{}").format(
-                    column, closing), []
+                return sql.SQL("COALESCE({}::text, 'false') <> 'false'").format(column), []
         if operator in ("like", "ilike", "not like", "not ilike"):
             value = "%%%s%%" % value
-        return sql.SQL("{} {} %s{}").format(column, sql.SQL(operators[operator]), closing), \
-            [value]
+        clause = sql.SQL("{} {} %s").format(column, sql.SQL(operators[operator]))
+        if negative:
+            clause = sql.SQL("({} IS NULL OR {})").format(column, clause)
+        return clause, [value]
 
     # -- interface -----------------------------------------------------
     def version(self):
@@ -378,14 +513,16 @@ class PostgresConnector(BaseConnector):
 
     def fields_info(self, model):
         if model not in self._fields:
-            rows = self._fetch(
-                "SELECT name, ttype, relation, store, required, field_description "
-                "FROM ir_model_fields WHERE model = %s", (model,))
+            related = sql.SQL("related") if "related" in self._table_columns(
+                "ir_model_fields") else sql.SQL("NULL")
+            rows = self._fetch(sql.SQL(
+                "SELECT name, ttype, relation, store, required, field_description, {} "
+                "FROM ir_model_fields WHERE model = %s").format(related), (model,))
             self._fields[model] = {
                 name: {"type": ttype, "relation": relation or False,
                        "store": bool(store), "required": bool(required),
-                       "string": translated(desc)}
-                for name, ttype, relation, store, required, desc in rows
+                       "string": translated(desc), "related": rel or False}
+                for name, ttype, relation, store, required, desc, rel in rows
             }
         return self._fields[model]
 
@@ -428,9 +565,15 @@ class PostgresConnector(BaseConnector):
                 row[fname] = False
             return
         rel_table = self.table(relation)
-        label_col = self._label_column(rel_table)
+        label_col, label_table, via = self._label_spec(relation)
         labels = {}
-        if label_col:
+        if label_col and via:
+            query = sql.SQL("SELECT t.id, p.{} FROM {} t JOIN {} p ON p.id = t.{} "
+                            "WHERE t.id = ANY(%s)").format(
+                sql.Identifier(label_col), sql.Identifier(rel_table),
+                sql.Identifier(label_table), sql.Identifier(via))
+            labels = {rid: translated(label) for rid, label in self._fetch(query, [list(ids)])}
+        elif label_col:
             query = sql.SQL("SELECT id, {} FROM {} WHERE id = ANY(%s)").format(
                 sql.Identifier(label_col), sql.Identifier(rel_table))
             labels = {rid: translated(label) for rid, label in self._fetch(query, [list(ids)])}
@@ -456,10 +599,16 @@ class PostgresConnector(BaseConnector):
             query = sql.SQL("SELECT NULL, SUM({}) FROM {} WHERE {}").format(
                 sql.Identifier(field), sql.Identifier(table), where)
             return {None: (self._fetch(query, params)[0][1] or 0.0)}
-        query = sql.SQL("SELECT {}, SUM({}) FROM {} WHERE {} GROUP BY 1").format(
-            sql.Identifier(groupby), sql.Identifier(field), sql.Identifier(table), where)
-        rows = self._fetch(query, params)
         info = self.fields_info(model).get(groupby) or {}
+        if info.get("type") in ("date", "datetime"):
+            # Same groups and labels as the ORM's read_group in en_US:
+            # one group per month, labelled "December 2026"
+            key = sql.SQL("to_char({}, 'FMMonth YYYY')").format(sql.Identifier(groupby))
+        else:
+            key = self._value_sql(table, groupby)
+        query = sql.SQL("SELECT {}, SUM({}) FROM {} WHERE {} GROUP BY 1").format(
+            key, sql.Identifier(field), sql.Identifier(table), where)
+        rows = self._fetch(query, params)
         result = defaultdict(float)
         if info.get("type") == "many2one":
             fake = [{groupby: key} for key, _total in rows]
