@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install flake8==7.5.0 pylint-odoo==10.1.0
@@ -37,7 +37,7 @@ jobs:
           --health-cmd "pg_isready -U odoo" --health-interval 5s
           --health-timeout 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install the module and run its tests
         run: |
           set -o pipefail

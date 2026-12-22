@@ -65,6 +65,18 @@ class MigrationAuditResult(models.Model):
         if not record:
             raise UserError(_("Record %(model)s #%(id)s no longer exists.",
                               model=self.res_model, id=self.res_id))
+        if self.check_type == "references":
+            # Odoo cannot show the form of a record pointing to a missing one:
+            # show it in a list, where it can be exported or archived
+            return {
+                "type": "ir.actions.act_window",
+                "name": self.message,
+                "res_model": self.res_model,
+                "domain": [("id", "=", self.res_id)],
+                "views": [(False, "list"), (False, "form")],
+                "target": "current",
+                "context": {"active_test": False},
+            }
         return {
             "type": "ir.actions.act_window",
             "res_model": self.res_model,

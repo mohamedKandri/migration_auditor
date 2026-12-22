@@ -27,7 +27,12 @@
     "assets": {
         "web.assets_backend": ["migration_auditor/static/src/dashboard/**/*"],
     },
-    "images": ["static/description/banner.png"],
+    "images": [
+        "static/description/banner.png",
+        "static/description/dashboard.png",
+        "static/description/findings.png",
+        "static/description/report.png",
+    ],
     "application": True,
     "installable": True,
 }

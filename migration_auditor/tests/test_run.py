@@ -8,7 +8,7 @@ from odoo.tools import mute_logger
 
 from ..models.audit_run import score
 from ..services.crypto import CONFIG_KEY
-from .common import AuditCase, FakeConnector
+from .common import DOMAIN, AuditCase, FakeConnector
 
 RUN_LOGGER = "odoo.addons.migration_auditor.models.audit_run"
 
@@ -48,6 +48,31 @@ class TestRun(AuditCase):
         self.assertEqual(self.findings(run, "stopped"), [
             ("error", "", "Audit of res.users stopped: planted failure")])
         self.assertEqual([f[0] for f in self.findings(run, "count")], ["info"])
+
+    @mute_logger(RUN_LOGGER)
+    def test_failed_step_is_not_counted(self):
+        """Items checked before a crash must not inflate the score."""
+        self.partner("A")
+        old = FakeConnector(self.env, [self.old("A")])
+        rule = {"name": "Sum", "sum_field": "partner_latitude"}
+        line = self.line(check_count=True, check_totals=True, total_rule_ids=[(0, 0, rule)])
+        with patch.object(old, "sum_group", side_effect=ValueError("planted failure")):
+            run = self.audit(old, line)
+        self.assertEqual((run.line_ids.state, run.checked_count, run.error_count),
+                         ("failed", 0, 1))
+
+    def test_started_audit_ignores_profile_edits(self):
+        self.partner("A", partner_latitude=5)
+        old = FakeConnector(self.env)
+        old.sums = {None: 7.0}
+        rule = {"name": "Sum", "sum_field": "partner_latitude", "domain": DOMAIN}
+        run = self.new_run(self.line(check_totals=True, total_rule_ids=[(0, 0, rule)]))
+        run.action_start()
+        run.profile_id.line_ids.unlink()
+        with self.use(old):
+            self.env["migration.audit.run"]._cron_process_runs()
+        self.assertEqual(self.findings(run, "totals"), [
+            ("error", "", "Sum: (all) differs (7.00 -> 5.00, delta -2.00)")])
 
     def test_21_run_now_and_cancel(self):
         old = FakeConnector(self.env, [self.old("A")])

@@ -152,6 +152,10 @@ class MigrationAuditProfileLine(models.Model):
             "model_name": self.model_name.strip(), "domain": self.domain,
             "match_strategy": self.match_strategy, "natural_key": self.natural_key,
             "compare_fields": self.compare_fields, "sample_size": self.sample_size,
+            "total_rules": [{
+                "name": rule.name, "sum_field": rule.sum_field,
+                "group_by": rule.group_by or False, "domain": rule.domain or "[]",
+            } for rule in self.total_rule_ids],
         })
         return values
 

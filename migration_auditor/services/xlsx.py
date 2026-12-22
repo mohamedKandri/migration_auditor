@@ -3,8 +3,6 @@ import io
 
 import xlsxwriter
 
-from . import presets
-
 
 def build_workbook(run):
     output = io.BytesIO()
@@ -22,7 +20,8 @@ def build_workbook(run):
         "warning": book.add_format({"font_color": "#B54708", "bold": True}),
         "info": book.add_format({"font_color": "#475467"}),
     }
-    area_labels = dict(presets.AREAS)
+    area_labels = dict(run.env["migration.audit.result"]._fields["area"]
+                       ._description_selection(run.env))
     data = run.get_dashboard_data(run.id)["run"]
 
     sheet = book.add_worksheet("Summary")
