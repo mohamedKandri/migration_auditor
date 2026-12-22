@@ -62,6 +62,7 @@ class LineAuditor:
         self.checked = 0
         self.counts = {"error": 0, "warning": 0, "info": 0}
         self._stored = {}       # check -> findings stored
+        self._stored_before = {}
         self._overflow = {}     # check -> findings not stored
         self._old_fields = None
         self._new_label_cache = {}
@@ -86,9 +87,16 @@ class LineAuditor:
         finding.update(values)
         self.findings.append(finding)
 
+    def load_stored(self, counts):
+        """Findings per check that the earlier steps of this line stored."""
+        self._stored_before = dict(counts)
+        self._stored = dict(counts)
+
     def reset(self):
-        """Forget the findings of a step that failed half-way."""
+        """Forget what a step that failed half-way found and counted."""
         self.findings = []
+        self.checked = 0
+        self._stored = dict(self._stored_before)
         self.counts = {"error": 0, "warning": 0, "info": 0}
         self._overflow = {}
 
@@ -282,19 +290,20 @@ class LineAuditor:
         return old
 
     def check_totals(self):
-        for rule in self.line.total_rule_ids:
+        for rule in self.line.total_rules or []:
             self._check_total(rule)
 
     def _check_total(self, rule):
-        domain = parse_domain(rule.domain)
-        field_new = self.mapping.new_field(rule.sum_field)
-        group_new = self.mapping.new_field(rule.group_by) if rule.group_by else False
+        domain = parse_domain(rule["domain"])
+        field_new = self.mapping.new_field(rule["sum_field"])
+        group_new = self.mapping.new_field(rule["group_by"]) if rule["group_by"] else False
         if not field_new or field_new not in self.new_fields or \
                 (group_new and group_new not in self.new_fields):
             self.add("totals", "warning", "Total '%s' skipped: field missing in the new "
-                     "database" % rule.name)
+                     "database" % rule["name"])
             return
-        old = self.conn.sum_group(self.old_model, rule.sum_field, rule.group_by or None, domain)
+        old = self.conn.sum_group(self.old_model, rule["sum_field"],
+                                  rule["group_by"] or None, domain)
         groupby = [group_new] if group_new else []
         rows = self.model.read_group(self.new_domain(domain), [field_new + ":sum"], groupby,
                                      lazy=False)
@@ -319,12 +328,12 @@ class LineAuditor:
             if abs(old_v - new_v) > norm.FLOAT_TOLERANCE:
                 mismatches += 1
                 self.add("totals", "error", "%s: %s differs (%.2f -> %.2f, delta %+.2f)" % (
-                    rule.name, label or "(all)", old_v, new_v, new_v - old_v),
-                    record_key=label or "", field_name=rule.sum_field,
+                    rule["name"], label or "(all)", old_v, new_v, new_v - old_v),
+                    record_key=label or "", field_name=rule["sum_field"],
                     old_value="%.2f" % old_v, new_value="%.2f" % new_v)
         if not mismatches:
             self.add("totals", "info", "%s: all %d group(s) match (total %.2f)" % (
-                rule.name, len(old) or 1, sum(old.values())), field_name=rule.sum_field)
+                rule["name"], len(old) or 1, sum(old.values())), field_name=rule["sum_field"])
 
     def check_references(self):
         """Many2one values pointing to records that do not exist, and lines
@@ -352,7 +361,7 @@ class LineAuditor:
                              "Orphan record:" if orphan else "Broken link:",
                              self.new_model, fname, field.comodel_name, target),
                          field_name=fname, new_value="%s,%d" % (field.comodel_name, target),
-                         res_model=self.new_model, res_id=res_id)
+                         record_key="#%d" % res_id, res_model=self.new_model, res_id=res_id)
             if field.required:
                 self.env.cr.execute(SQL(
                     "SELECT id FROM %s WHERE %s IS NULL ORDER BY id LIMIT %s",
@@ -361,7 +370,8 @@ class LineAuditor:
                     self.add("references", "error",
                              "Orphan record: required field %s.%s is empty"
                              % (self.new_model, fname),
-                             field_name=fname, res_model=self.new_model, res_id=res_id)
+                             field_name=fname, record_key="#%d" % res_id,
+                             res_model=self.new_model, res_id=res_id)
 
     # ------------------------------------------------------------------
     # record level

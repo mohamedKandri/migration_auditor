@@ -237,7 +237,8 @@ class MigrationAuditRun(models.Model):
         }
         if not run:
             return data
-        area_labels = dict(presets.AREAS)
+        area_labels = dict(self.env["migration.audit.result"]._fields["area"]
+                           ._description_selection(self.env))
         check_labels = dict(self.env["migration.audit.result"]._fields["check_type"]
                             ._description_selection(self.env))
         areas = {}
@@ -325,7 +326,7 @@ class MigrationAuditRunLine(models.Model):
     check_totals = fields.Boolean()
     check_references = fields.Boolean()
     check_active = fields.Boolean()
-    total_rule_ids = fields.One2many(related="profile_line_id.total_rule_ids")
+    total_rules = fields.Json(help="Copy of the profile's totals when the audit started")
     state = fields.Selection(
         [("pending", "Pending"), ("records", "Comparing records"), ("done", "Done"),
          ("failed", "Failed")], default="pending", required=True)
@@ -358,7 +359,7 @@ class MigrationAuditRunLine(models.Model):
         """Run one unit of work: the model checks, or one batch of records."""
         self.ensure_one()
         auditor = LineAuditor(self.env, connector, self, resolved)
-        auditor._stored = self._stored_counts()
+        auditor.load_stored(self._stored_counts())
         batch = self.run_id.profile_id.batch_size or 200
         values = {}
         try:

@@ -1,0 +1,1974 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* migration_auditor
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0-20260908\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/wizard/mapping_import.py:0
+#, python-format
+msgid "%(count)s entries imported."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_mapping.py:0
+#, python-format
+msgid "%(count)s entries loaded from the shipped file."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "%s errors to fix"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "%s warnings to review"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "%s: %s errors, %s warnings"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.report,print_report_name:migration_auditor.action_report_audit_run
+msgid "'Migration audit - %s' % object.name"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "(Odoo"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_profile_line__sample_size
+msgid "0 = compare all records; otherwise only the N most recent ones"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "1 error to fix"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "1 warning to review"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_run__score
+msgid "100 % = no difference found"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid ""
+"100 % means no difference. Each error costs one checked item, each warning "
+"half of one."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+msgid "<span class=\"o_stat_text\">Errors / Warnings</span>"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "<strong>Finished</strong><br/>"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid ""
+"<strong>New database</strong><br/>\n"
+"                        Odoo"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "<strong>Old database</strong><br/>"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "<strong>Profile</strong><br/>"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_mapping.py:0
+#, python-format
+msgid "A field change needs the old field name."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_mapping.py:0
+#, python-format
+msgid "A field rename needs the new field name."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_mapping.py:0
+#, python-format
+msgid "A model rename needs the new model name."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__area__accounting
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__area__accounting
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__area__accounting
+#: model:migration.audit.preset,name:migration_auditor.preset_accounting
+msgid "Accounting"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__active
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__active
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__active
+msgid "Active"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_form
+msgid "Add preset models"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__check_active
+msgid "Archived"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__check_type__active
+msgid "Archived records"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__area
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__area
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__area
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+#, python-format
+msgid "Area"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+#, python-format
+msgid "Audit"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid "Audit %(date)s"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.act_window,name:migration_auditor.action_audit_profile
+#: model:ir.ui.menu,name:migration_auditor.menu_profiles
+msgid "Audit Profiles"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.module.category,description:migration_auditor.module_category_migration_auditor
+msgid "Audit a database after an Odoo version upgrade"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Audit cancelled"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid "Audit finished: %(errors)s errors, %(warnings)s warnings"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Audit in progress"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid "Audit of %(model)s crashed: %(error)s"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid "Audit of %(model)s stopped: %(error)s"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__check_type__stopped
+msgid "Audit stopped"
+msgstr ""
+
+#. module: migration_auditor
+#: model:res.groups,name:migration_auditor.group_auditor
+msgid "Auditor"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.act_window,name:migration_auditor.action_audit_run
+#: model:ir.ui.menu,name:migration_auditor.menu_runs
+msgid "Audits"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__batch_size
+msgid "Batch Size"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__check_type__references
+msgid "Broken references"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "By area"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "By check"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_mapping_import_form
+msgid "Cancel"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run__state__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid "Cannot connect to the old database: %(error)s"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__change_type
+msgid "Change Type"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__check_type
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+#, python-format
+msgid "Check"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__check_active
+msgid "Check Active"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__check_count
+msgid "Check Count"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__check_fields
+msgid "Check Fields"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__check_missing
+msgid "Check Missing"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__check_references
+msgid "Check References"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__check_schema
+msgid "Check Schema"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__check_totals
+msgid "Check Totals"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Checked"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_form
+msgid "Checks"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_preset__code
+msgid "Code"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_profile_line__compare_fields
+msgid "Comma-separated fields compared value by value (old names)"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_profile_line__natural_key
+msgid ""
+"Comma-separated fields identifying a record when it has no external ID, e.g."
+" 'default_code' or 'name, company_id'"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__company_id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__company_id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__company_id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__company_id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__company_id
+msgid "Company"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__compare_fields
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__compare_fields
+msgid "Compare Fields"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__state__records
+msgid "Comparing records"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.ui.menu,name:migration_auditor.menu_config
+msgid "Configuration"
+msgstr ""
+
+#. module: migration_auditor
+#: model:res.groups,comment:migration_auditor.group_manager
+msgid "Configures source databases, profiles and field mappings."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.actions.act_window,help:migration_auditor.action_audit_source
+msgid "Connect the database you migrated from"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_source__state__ok
+msgid "Connected"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid "Connected to Odoo %(old)s; auditing into Odoo %(new)s"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_source.py:0
+#, python-format
+msgid "Connected to Odoo %(version)s (%(count)s contacts readable)."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid "Connection"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__connection_type
+msgid "Connection Type"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_source.py:0
+#, python-format
+msgid "Connection failed"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_source.py:0
+#, python-format
+msgid "Connection successful"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__area__contacts
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__area__contacts
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__area__contacts
+#: model:migration.audit.preset,name:migration_auditor.preset_contacts
+msgid "Contacts"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_run_line__total_rules
+msgid "Copy of the profile's totals when the audit started"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__check_count
+msgid "Counts"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Create an audit and start it: its results are shown here."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__create_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping_import__create_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_preset__create_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__create_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__create_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__create_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__create_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__create_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__create_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__create_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping_import__create_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_preset__create_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__create_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__create_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__create_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__create_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__create_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__create_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid "Credential"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__has_secret
+msgid "Credential stored"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.client,name:migration_auditor.action_audit_dashboard
+#: model:ir.ui.menu,name:migration_auditor.menu_dashboard
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+msgid "Dashboard"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__database
+msgid "Database"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__match_strategy__id
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__match_strategy__id
+msgid "Database ID (in-place upgrade)"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__date_end
+msgid "Date End"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__date_start
+msgid "Date Start"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__description
+msgid "Description"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__source_version
+msgid "Detected version"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__display_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping_import__display_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_preset__display_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__display_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__display_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__display_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__display_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__display_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__display_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__domain
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__domain
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__domain
+msgid "Domain"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run__state__done
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__state__done
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_search
+msgid "Done"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.actions.act_window,help:migration_auditor.action_audit_mapping
+msgid ""
+"Each entry says what changed in one Odoo version. Audits from version A to B\n"
+"               apply every entry of the versions after A, up to B."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__severity__error
+#, python-format
+msgid "Error"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__error_count
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__error_count
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+#, python-format
+msgid "Errors"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Errors (first 100)"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+#, python-format
+msgid "Errors and warnings"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_profile.py:0
+#, python-format
+msgid ""
+"Every preset: contacts, products, sales, purchases, inventory, accounting "
+"and point of sale."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Everything that was checked matches the old database."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.actions.act_window,help:migration_auditor.action_audit_mapping
+msgid "Explain renamed and removed fields"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.ui.menu,name:migration_auditor.menu_mapping_export
+msgid "Export Mapping (JSON)"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+msgid "Export XLSX"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.act_url,name:migration_auditor.action_url_export_mapping
+msgid "Export mapping (JSON)"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__match_strategy__xmlid
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__match_strategy__xmlid
+msgid "External ID only"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_result__record_key
+msgid "External ID or natural key of the record"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__match_strategy__xmlid_then_key
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__match_strategy__xmlid_then_key
+msgid "External ID, then natural key"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run__state__failed
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__state__failed
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_source__state__error
+msgid "Failed"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__field_name
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Field"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__field
+msgid "Field (old name)"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.act_window,name:migration_auditor.action_audit_mapping
+#: model:ir.ui.menu,name:migration_auditor.menu_mapping
+msgid "Field Mapping"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_mapping__change_type__field_removed
+msgid "Field removed"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_mapping__change_type__field_renamed
+msgid "Field renamed"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__check_type__fields
+msgid "Field values"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__check_fields
+msgid "Fields"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping_import__file
+msgid "File"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping_import__filename
+msgid "Filename"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.act_window,name:migration_auditor.action_audit_result
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__result_ids
+#: model:ir.ui.menu,name:migration_auditor.menu_results
+msgid "Findings"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Findings by check"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Finished"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Fix or explain every error before going live."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid "Forget credential"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_profile.py:0
+#, python-format
+msgid "Full audit (all areas)"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Go to audits"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__group_by
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_mapping_search
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+msgid "Group By"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__has_record
+msgid "Has Record"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__pg_host
+msgid "Host"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_source.py:0
+#, python-format
+msgid "Host and user are required for PostgreSQL."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping_import__id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_preset__id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__id
+msgid "ID"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_mapping_import_form
+msgid "Import"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.act_window,name:migration_auditor.action_mapping_import
+#: model:ir.ui.menu,name:migration_auditor.menu_mapping_import
+msgid "Import Mapping"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_mapping_import
+msgid "Import a Field Mapping File"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_mapping_import_form
+msgid "Import mapping"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_search
+msgid "In progress"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__info_count
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__info_count
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__severity__info
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Info"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__area__inventory
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__area__inventory
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__area__inventory
+#: model:migration.audit.preset,name:migration_auditor.preset_inventory
+msgid "Inventory"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__checked_count
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__checked_count
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+#, python-format
+msgid "Items checked"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__name
+msgid "Label"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__last_test_date
+msgid "Last Test Date"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__last_test_message
+msgid "Last Test Message"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__write_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping_import__write_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_preset__write_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__write_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__write_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__write_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__write_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__write_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__write_uid
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__write_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping_import__write_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_preset__write_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__write_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__write_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__write_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__write_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__write_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__write_date
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid "Last test"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__line_id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__line_id
+msgid "Line"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__line_count
+msgid "Line Count"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+msgid "Linked to a record"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__log
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+msgid "Log"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Look at these first"
+msgstr ""
+
+#. module: migration_auditor
+#: model:res.groups,name:migration_auditor.group_manager
+msgid "Manager"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/wizard/mapping_import.py:0
+#, python-format
+msgid "Mapping imported"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_mapping.py:0
+#, python-format
+msgid "Mapping reloaded"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__match_strategy
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__match_strategy
+msgid "Match Strategy"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__message
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Message"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Migration"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_result
+msgid "Migration Audit Finding"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_preset
+msgid "Migration Audit Preset"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_profile
+msgid "Migration Audit Profile"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_profile_line
+msgid "Migration Audit Profile Line"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_run
+msgid "Migration Audit Run"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_run_line
+msgid "Migration Audit Run Line"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_source
+msgid "Migration Audit Source Database"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_total_rule
+msgid "Migration Audit Total That Must Match"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.module.category,name:migration_auditor.module_category_migration_auditor
+#: model:ir.ui.menu,name:migration_auditor.menu_root
+msgid "Migration Auditor"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.server,name:migration_auditor.ir_cron_process_audit_runs_ir_actions_server
+msgid "Migration Auditor: process queued audits"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.report,name:migration_auditor.action_report_audit_run
+msgid "Migration audit summary"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Migration audit:"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__check_missing
+msgid "Missing"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__check_type__missing
+msgid "Missing records"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__model_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__model_name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__model_name
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_mapping_search
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+msgid "Model"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_profile.py:0
+#, python-format
+msgid "Model %(model)s: a natural key is required to match records by key."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__model
+msgid "Model (old name)"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_mapping__change_type__model_removed
+msgid "Model removed"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_mapping__change_type__model_renamed
+msgid "Model renamed"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__line_ids
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__line_ids
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_tree
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+msgid "Models"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_form
+msgid "Models to audit"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_search
+msgid "My audits"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_mapping_search
+msgid "My entries"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_preset__name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__name
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__name
+msgid "Name"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__natural_key
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__natural_key
+msgid "Natural Key"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__match_strategy__key
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__match_strategy__key
+msgid "Natural key"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "New"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__new_field
+msgid "New Field"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__new_model
+msgid "New Model"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__new_value
+msgid "New Value"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid "New audit"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__res_model
+msgid "New model"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__res_id
+msgid "New record ID"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__target_version
+msgid "New version"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "No audit yet"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "No check found an error or a warning."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "No difference found"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "No error found. Check that each warning is expected."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Not started yet"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_source__state__untested
+msgid "Not tested"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__note
+msgid "Note"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Nothing was compared"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_total_rule__sum_field
+msgid "Numeric field to sum, e.g. amount_total"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Odoo"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_source__connection_type__xmlrpc
+msgid "Odoo XML-RPC"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_source__login
+msgid "Odoo login (XML-RPC) or PostgreSQL role. Use a read-only account."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_mapping__version
+msgid "Odoo version where the change happened, e.g. 17.0"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__offset
+msgid "Offset"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Old"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.act_window,name:migration_auditor.action_audit_source
+#: model:ir.ui.menu,name:migration_auditor.menu_sources
+msgid "Old Databases"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__old_value
+msgid "Old Value"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__source_id
+#, python-format
+msgid "Old database"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__old_res_id
+msgid "Old record ID"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_profile__batch_size
+msgid "Old records read per batch. Smaller batches keep each job short."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_run_line__target
+msgid "Old records to compare record by record"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__source_version
+msgid "Old version"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_source.py:0
+#, python-format
+msgid ""
+"Only Migration Auditor managers can use the source database credentials "
+"directly."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid "Only draft, failed or cancelled audits can be started."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Open audit"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_form
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_tree
+#, python-format
+msgid "Open record"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Open the audit and read its log to see why."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Open the audit to start it."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_total_rule__group_by
+msgid "Optional field to group by, e.g. partner_id"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__origin
+msgid "Origin"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__area__other
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__area__other
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__area__other
+msgid "Other"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Overall score"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__overflow_count
+msgid "Overflow Count"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "PDF"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+msgid "PDF report"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__secret
+msgid "Password / API key"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__state__pending
+msgid "Pending"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.actions.act_window,help:migration_auditor.action_audit_run
+msgid ""
+"Pick the old database and a profile, then start. Large models are processed\n"
+"               in the background, batch by batch."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__area__pos
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__area__pos
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__area__pos
+#: model:migration.audit.preset,name:migration_auditor.preset_pos
+msgid "Point of Sale"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__pg_port
+msgid "Port"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_source__connection_type__postgres
+msgid "PostgreSQL (direct, read-only)"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.constraint,message:migration_auditor.constraint_migration_audit_preset_code_unique
+msgid "Preset codes must be unique."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile__preset_ids
+msgid "Presets"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__area__products
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__area__products
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__area__products
+#: model:migration.audit.preset,name:migration_auditor.preset_products
+msgid "Products"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__profile_id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__profile_id
+#, python-format
+msgid "Profile"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__profile_line_id
+msgid "Profile Line"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__progress
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__progress
+msgid "Progress"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__area__purchases
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__area__purchases
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__area__purchases
+#: model:migration.audit.preset,name:migration_auditor.preset_purchases
+msgid "Purchases"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run__state__queued
+msgid "Queued"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__record_key
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Record"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_result.py:0
+#, python-format
+msgid "Record %(model)s #%(id)s no longer exists."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__check_type__count
+msgid "Record counts"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_form
+msgid "Records"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_profile_line__domain
+msgid "Records to audit, written with the old field names"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__check_references
+msgid "References"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.actions.server,name:migration_auditor.action_server_reload_mapping
+msgid "Reload shipped mapping"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model,name:migration_auditor.model_migration_audit_mapping
+msgid "Renamed / Removed Field or Model Between Versions"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__check_type__schema
+msgid "Renamed / removed fields"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__result_ids
+msgid "Result"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "Results appear here as each model is finished."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__run_id
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__run_id
+msgid "Run"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+msgid "Run now (wait)"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.actions.act_window,help:migration_auditor.action_audit_run
+msgid "Run your first migration audit"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run__state__running
+msgid "Running"
+msgstr ""
+
+#. module: migration_auditor
+#: model:res.groups,comment:migration_auditor.group_auditor
+msgid "Runs audits and reads their findings."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__pg_sslmode
+msgid "SSL mode"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_profile_line__area__sales
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__area__sales
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_run_line__area__sales
+#: model:migration.audit.preset,name:migration_auditor.preset_sales
+msgid "Sales"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__sample_size
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__sample_size
+msgid "Sample Size"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__check_schema
+msgid "Schema"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__score
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+#, python-format
+msgid "Score"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+msgid "Score (%)"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "Score per area"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__secret_encrypted
+msgid "Secret Encrypted"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "See findings"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_preset__sequence
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__sequence
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__url
+msgid "Server URL"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_source.py:0
+#, python-format
+msgid "Server URL and user are required for XML-RPC."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__severity
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+msgid "Severity"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_result__severity_rank
+msgid "Severity Rank"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_mapping_search
+msgid "Shipped"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_mapping__origin__shipped
+msgid "Shipped with the module"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_run_form
+msgid "Start audit"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__user_id
+msgid "Started by"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__state
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__state
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__state
+msgid "State"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_total_rule__sum_field
+msgid "Sum Field"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__target
+msgid "Target"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_profile_line__model_name
+msgid "Technical name in the OLD database, e.g. sale.order"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid "Test connection"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/services/crypto.py:0
+#, python-format
+msgid ""
+"The Migration Auditor encryption key is invalid: '%(param)s' in odoo.conf "
+"must be a Fernet key (32 url-safe base64-encoded bytes)."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "The audit failed"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_profile.py:0
+#, python-format
+msgid "The batch size must be between 1 and 5000."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+msgid "The full list of findings is available in the XLSX export."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid ""
+"The password or API key is encrypted when saved and is never shown\n"
+"                                again. Only Migration Auditor managers can change or use it.\n"
+"                                Use an account that can only read."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid "The profile %(profile)s has no model to audit."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "The profile matched no record of the old database."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#, python-format
+msgid "The results below are incomplete."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid "The stored password will be deleted. Continue?"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_mapping.py:0
+#, python-format
+msgid "The version must look like 17.0."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_run.py:0
+#, python-format
+msgid ""
+"This audit is already queued or running in the background. Wait for it to "
+"finish, or cancel it first."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.constraint,message:migration_auditor.constraint_migration_audit_mapping_mapping_unique
+msgid "This change is already mapped."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/models/audit_result.py:0
+#, python-format
+msgid "This finding is not linked to a record of the new database."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-python
+#: code:addons/migration_auditor/wizard/mapping_import.py:0
+#, python-format
+msgid "This is not a valid mapping file: %(error)s"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__total_rules
+msgid "Total Rules"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__check_totals
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__check_type__totals
+msgid "Totals"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_profile_line__total_rule_ids
+msgid "Totals that must match"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid "Type to replace the stored value"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_mapping_import_form
+msgid ""
+"Upload a JSON file in the same format as\n"
+"                   <code>data/field_mappings.json</code>. Existing entries with the same\n"
+"                   version, model, change and field are updated."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.actions.act_window,help:migration_auditor.action_audit_source
+msgid ""
+"Use Odoo XML-RPC (url, database, user, password or API key) or a direct,\n"
+"               read-only PostgreSQL connection."
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_source__login
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_mapping__origin__user
+msgid "User"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__version
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_mapping_search
+msgid "Version"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_mapping__version_major
+msgid "Version Major"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_result__severity__warning
+#, python-format
+msgid "Warning"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.js:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run__warning_count
+#: model:ir.model.fields,field_description:migration_auditor.field_migration_audit_run_line__warning_count
+#: model_terms:ir.ui.view,arch_db:migration_auditor.report_audit_run_document
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_result_search
+#, python-format
+msgid "Warnings"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_form
+msgid "What this profile checks and why"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_source__secret
+msgid ""
+"Write-only: the value is encrypted when saved and never displayed again."
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "XLSX"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_source__connection_type
+msgid ""
+"XML-RPC goes through the old Odoo server and its access rights. PostgreSQL "
+"reads the old database directly in a read-only session."
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_form
+msgid "[('state', '=', 'sale')]"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "became"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_form
+msgid "default_code   or   name, company_id"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_source__pg_sslmode__disable
+msgid "disable"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid "e.g. Production v16 (read-only copy)"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_form
+msgid "e.g. Sales and invoicing"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields,help:migration_auditor.field_migration_audit_source__url
+msgid "e.g. https://old-erp.example.com"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_source_form
+msgid "http://odoo16:8069"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "more not listed"
+msgstr ""
+
+#. module: migration_auditor
+#: model_terms:ir.ui.view,arch_db:migration_auditor.view_audit_profile_form
+msgid "name, list_price, categ_id"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_source__pg_sslmode__prefer
+msgid "prefer"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_source__pg_sslmode__require
+msgid "require"
+msgstr ""
+
+#. module: migration_auditor
+#. odoo-javascript
+#: code:addons/migration_auditor/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "to"
+msgstr ""
+
+#. module: migration_auditor
+#: model:ir.model.fields.selection,name:migration_auditor.selection__migration_audit_source__pg_sslmode__verify-full
+msgid "verify-full"
+msgstr ""

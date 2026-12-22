@@ -1,9 +1,8 @@
 # Migration Auditor for Odoo 17
 
-> **Status: work in progress.** The core engine, models, views, security, PDF report and
-> XLSX export are written, and passed a first manual test on Odoo 16 → 17 with fictional data
-> ([results](docs/test-checklist.md)). Automated tests run on every
-> pull request. The unticked items under [Roadmap](#roadmap) are not built.
+[![Tests](https://github.com/mohamedKandri/migration_auditor/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamedKandri/migration_auditor/actions/workflows/tests.yml)
+
+![Dashboard of an audit that found 9 errors](migration_auditor/static/description/dashboard.png)
 
 **Migration Auditor** (`migration_auditor`) is an open-source Odoo 17 module that checks a
 database after a version upgrade (for example 16 → 17 or 13 → 17). It compares the new
@@ -75,6 +74,7 @@ migration_auditor/
 ├── __manifest__.py
 ├── controllers/main.py          # XLSX + mapping JSON downloads
 ├── data/                        # presets, cron, shipped field mapping
+├── i18n/                        # French translation
 ├── models/                      # source, profile, mapping, run, result
 ├── report/audit_report.xml      # QWeb PDF summary
 ├── security/                    # groups, record rules, access rights
@@ -86,21 +86,48 @@ migration_auditor/
 │   ├── presets.py               # per-area audit presets
 │   ├── crypto.py                # credential encryption
 │   └── xlsx.py                  # XLSX export
+├── static/src/dashboard/        # OWL dashboard
+├── tests/                       # automated tests
 ├── views/                       # backend views and menus
 └── wizard/                      # mapping import
 ```
 
-## Quick start (demo stack, once the roadmap is done)
+## Quick start
+
+You only need Docker. The first start takes a few minutes, because it installs two Odoo servers.
 
 ```bash
 cp .env.example .env
 docker compose up
 ```
 
-- Odoo 16 ("old" database): http://localhost:8016
-- Odoo 17 with the module: http://localhost:8017
+Wait for `Every planted defect was found by both audits.`, then open http://localhost:8017, log in
+with the manager account of `.env` and open *Migration Auditor*. The old database is at
+http://localhost:8016. To start again from nothing, run `docker compose down -v`.
+
+Both databases hold the same fictional data. These defects exist only in the new one, and the
+demo setup fails if an audit misses any of them:
+
+| Planted defect | Found as |
+|---|---|
+| 4 of 200 contacts deleted (2 %) | Missing records, record counts |
+| Email of a contact emptied | Lost value |
+| Contact pointing to a title that does not exist | Broken reference |
+| Custom field renamed without a mapping | Removed field |
+| 2 product prices changed | Changed values |
+| 1 product archived | Archived record |
+| 2 chairs missing from the stock | Total per location |
+
+An audit also shows differences nobody planted. For example, Odoo 16 and Odoo 17 do not install
+the same chart of accounts, which gives most of the warnings.
 
 All demo credentials live in `.env.example`. Never commit `.env`.
+
+## Screenshots
+
+| Findings of one area | PDF report |
+|---|---|
+| ![List of findings](migration_auditor/static/description/findings.png) | ![Audit report](migration_auditor/static/description/report.png) |
 
 ## Extending the field mapping
 
@@ -129,19 +156,18 @@ docker compose run --rm --no-deps --entrypoint /entrypoint.sh odoo17 odoo \
 A real 16 to 17 audit is still checked by hand before a release: see
 [docs/test-checklist.md](docs/test-checklist.md).
 
-## Roadmap
+## What I learned
 
-- [x] OWL dashboard (`static/src/dashboard/`): verdict, first findings, score per area,
-  drill-down, "Open record"
-- [ ] `static/description/` (icon, banner, `index.html` for the Apps Store)
-- [x] Odoo tests (`TransactionCase`) for each check, the mapping logic and access rights
-- [ ] Demo scripts: seed Odoo 16 with fictional data, simulate the migration with planted
-      defects (~2 % missing partners, changed prices, wrong stock in one location, broken
-      many2one links, a renamed field), then create demo users and run an audit
-- [ ] French translation (`i18n/fr.po`)
-- [x] GitHub Actions CI: `flake8`, `pylint-odoo`, Odoo tests in Docker
-- [ ] Install on the Docker stack, run the demo audit, check every planted defect is found
-- [ ] Screenshots (dashboard, findings, drill-down, PDF report) and a "what I learned" section
+- **"Read-only" has to be enforced.** Reading a record over XML-RPC without naming the fields
+  computes every field, and some of those computations write to the database. The connector now
+  always names its fields and only accepts a short list of read methods.
+- **Matching records is harder than comparing them.** Empty, duplicate or space-padded keys all
+  look like missing records. Saying "not compared" is more useful than a false alarm.
+- **Two ways to read the same data do not agree by default.** SQL and Odoo treat empty values
+  differently, and labels change with the user's language. The tests pin both.
+- **A test must be seen failing.** Putting the old bugs back showed that one of them went
+  unnoticed by the test written for it.
+- **Plant the defects yourself.** Without known errors to find, a clean report proves nothing.
 
 ## Known limitations
 
@@ -156,6 +182,8 @@ A real 16 to 17 audit is still checked by hand before a release: see
 - Totals grouped by a date are compared per month.
 - Over XML-RPC, reading external IDs needs the *Administration / Access Rights* group on the old
   database (Odoo 16). Without it, records are matched by natural key only.
+- The screens are translated into French, but the text of each finding is always in English, so
+  that two audits can be compared whatever the language of the user.
 - The shipped mapping is a starter list. Check it against your own modules.
 
 ## License

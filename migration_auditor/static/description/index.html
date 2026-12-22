@@ -1,0 +1,30 @@
+<section style="max-width: 960px; margin: 0 auto; padding: 32px 16px; font-size: 17px; line-height: 1.55; color: #1d2733; font-family: 'Segoe UI', Roboto, Arial, sans-serif;">
+    <h1 style="font-size: 42px; line-height: 1.1; font-weight: 800; margin: 0 0 12px;">Did all the data reach the new Odoo?</h1>
+    <p style="font-size: 20px; margin: 0 0 28px;">Migration Auditor compares your migrated Odoo 17 database with the old one, and lists what is missing, changed or broken.</p>
+    <img src="dashboard.png" alt="Dashboard of an audit that found 9 errors" style="width: 100%; border: 1px solid #d5dae0;"/>
+
+    <h2 style="font-size: 28px; font-weight: 800; margin: 48px 0 12px;">What it checks</h2>
+    <ul>
+        <li><strong>Missing records</strong>, matched by external ID or by a key you choose</li>
+        <li><strong>Changed and lost values</strong>, field by field</li>
+        <li><strong>Totals that must match</strong>, such as stock per location or invoices per customer</li>
+        <li><strong>Broken links</strong> to records that do not exist</li>
+        <li><strong>Renamed or removed fields</strong> that no mapping explains</li>
+        <li><strong>Record counts</strong> and <strong>archived records</strong></li>
+    </ul>
+
+    <h2 style="font-size: 28px; font-weight: 800; margin: 48px 0 12px;">From the summary to the record</h2>
+    <p>Click an area to see its findings, then open the record to fix it. Export everything to PDF or XLSX.</p>
+    <img src="findings.png" alt="Findings of one area" style="width: 100%; border: 1px solid #d5dae0;"/>
+
+    <h2 style="font-size: 28px; font-weight: 800; margin: 48px 0 12px;">The old database is only read</h2>
+    <p>Connect through Odoo XML-RPC, where only read methods are allowed, or through a read-only PostgreSQL session. Passwords are stored encrypted and are never shown again.</p>
+
+    <h2 style="font-size: 28px; font-weight: 800; margin: 48px 0 12px;">Before you start</h2>
+    <ul>
+        <li>Runs on Odoo 17. Tested with an Odoo 16 database as the old one.</li>
+        <li>Needs the Python packages <code>cryptography</code> and <code>xlsxwriter</code>.</li>
+        <li>Covers contacts, products, sales, purchases, inventory, accounting and point of sale. You can add other models.</li>
+        <li>Available in English and French.</li>
+    </ul>
+</section>

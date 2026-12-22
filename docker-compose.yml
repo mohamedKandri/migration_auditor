@@ -3,8 +3,9 @@
 # - db       : PostgreSQL 15 holding both databases
 # - odoo16   : the "old" instance (legacy_v16), seeded with fictional data
 # - odoo17   : the "new" instance (migrated_v17) with migration_auditor installed
-# - demo-init: one-shot job that seeds v16, simulates the migration into v17
-#              (with deliberate defects), creates demo users and runs an audit
+# - demo-init: one-shot job that fills both databases with the same fictional
+#              data, plants defects in v17, creates the demo users, runs two
+#              audits and checks that every defect is found
 name: odoo-migration-auditor
 
 x-odoo-env: &odoo-env

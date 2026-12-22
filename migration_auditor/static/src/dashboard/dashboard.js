@@ -145,6 +145,11 @@ export class AuditDashboard extends Component {
         return Math.max(1, ...this.run.checks.map((c) => c.error + c.warning));
     }
 
+    /** A missing record has its own name as old value: do not repeat it. */
+    showValues(issue) {
+        return Boolean(issue.new_value || (issue.old_value && issue.old_value !== issue.record));
+    }
+
     width(count, max) {
         return `width: ${(100 * count) / max}%`;
     }

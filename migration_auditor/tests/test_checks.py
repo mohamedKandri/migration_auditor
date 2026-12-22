@@ -80,6 +80,10 @@ class TestChecks(AuditCase):
                          ("references", "error", "title"))
         self.assertIn("res.partner.title points to res.partner.title #99999999",
                       broken.message)
+        self.assertEqual(broken.record_key, "#%d" % partner.id)
+        action = broken.action_open_record()
+        self.assertEqual(action["domain"], [("id", "=", partner.id)])
+        self.assertEqual(action["views"][0][1], "list")
 
     def test_07_removed_field(self):
         old = FakeConnector(self.env)

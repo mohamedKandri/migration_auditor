@@ -8,9 +8,9 @@ points to the review fix that the item proves.
 
 ## 0. Test data (prepared before the tests)
 
-`scripts/demo_init.py` does not exist yet, so the `demo-init` service is left out and a small
-seed script (XML-RPC, to be written once this list is approved) fills both databases with the
-same data, then plants these defects in Odoo 17 only:
+These tests used `scripts/seed_test_data.py` alone, which fills both databases with the same data,
+then plants these defects in Odoo 17 only. `docker compose up` now also runs
+`scripts/demo_init.py`, which adds 190 contacts and more defects (see the README):
 
 | # | Data in both databases | Planted defect in Odoo 17 |
 |---|---|---|

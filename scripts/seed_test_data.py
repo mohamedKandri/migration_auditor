@@ -9,6 +9,7 @@ the data is skipped.
 
 Only for the local Docker stack: it talks to localhost and fictional data.
 """
+import http.client
 import os
 import sys
 import time
@@ -19,8 +20,12 @@ MARKER = "Claire Dubois"
 
 
 def load_env():
-    env = {}
-    with open(os.path.join(ROOT, ".env"), encoding="utf-8") as handle:
+    """Settings of .env, or of the environment inside the demo-init container."""
+    env = dict(os.environ)
+    path = os.path.join(ROOT, ".env")
+    if not os.path.exists(path):
+        return env
+    with open(path, encoding="utf-8") as handle:
         for line in handle:
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
@@ -30,16 +35,13 @@ def load_env():
 
 
 class Odoo:
-    def __init__(self, url, db, login="admin", password="admin"):
-        self.url, self.db, self.password = url, db, password
+    def __init__(self, url, db, passwords, login="admin"):
+        self.url, self.db = url, db
         common = xmlrpc.client.ServerProxy("%s/xmlrpc/2/common" % url, allow_none=True)
-        for _attempt in range(60):
-            try:
-                self.uid = common.authenticate(db, login, password, {})
-                if self.uid:
-                    break
-            except (OSError, xmlrpc.client.Fault, xmlrpc.client.ProtocolError):
-                pass
+        for _attempt in range(180):  # the first start installs every app
+            self.uid = self._login(common, login, passwords)
+            if self.uid:
+                break
             time.sleep(5)
         else:
             sys.exit("Cannot log in to %s (%s)" % (url, db))
@@ -47,6 +49,17 @@ class Odoo:
         self.obj = xmlrpc.client.ServerProxy("%s/xmlrpc/2/object" % url, allow_none=True)
         # The admin user may be in French: always write the data in English
         self.context = {"lang": "en_US"}
+
+    def _login(self, common, login, passwords):
+        for password in passwords:
+            try:
+                uid = common.authenticate(self.db, login, password, {})
+            except (OSError, xmlrpc.client.Error, http.client.HTTPException):
+                return False
+            if uid:
+                self.password = password
+                return uid
+        return False
 
     def call(self, model, method, *args, **kwargs):
         context = dict(self.context)
@@ -242,10 +255,18 @@ def ensure_user(odoo, login, password, groups, companies, name):
     return user
 
 
-def main():
-    env = load_env()
-    old = Odoo("http://localhost:%s" % env.get("ODOO16_PORT", "8016"), env["ODOO16_DB"])
-    new = Odoo("http://localhost:%s" % env.get("ODOO17_PORT", "8017"), env["ODOO17_DB"])
+def connect(env):
+    """The old and the new Odoo. "admin" is the password of a new database;
+    demo_init.py replaces it by ODOO_ADMIN_PASSWORD."""
+    passwords = ["admin", env["ODOO_ADMIN_PASSWORD"]]
+    return (
+        Odoo(env.get("ODOO16_URL") or "http://localhost:%s" % env.get("ODOO16_PORT", "8016"),
+             env["ODOO16_DB"], passwords),
+        Odoo(env.get("ODOO17_URL") or "http://localhost:%s" % env.get("ODOO17_PORT", "8017"),
+             env["ODOO17_DB"], passwords))
+
+
+def seed_both(env, old, new):
     print("Old: Odoo %s / %s" % (old.version, old.db))
     old_data = seed(old)
     print("New: Odoo %s / %s" % (new.version, new.db))
@@ -276,6 +297,11 @@ def main():
         env["ODOO16_READER_LOGIN"], env["DEMO_AUDITOR_LOGIN"], env["DEMO_MANAGER_LOGIN"]))
     if old_data is False and new_data is False:
         print("Nothing seeded: both databases already hold the test data.")
+
+
+def main():
+    env = load_env()
+    seed_both(env, *connect(env))
 
 
 if __name__ == "__main__":
