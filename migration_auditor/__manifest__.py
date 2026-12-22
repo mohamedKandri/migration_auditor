@@ -24,8 +24,9 @@
         "views/audit_run_views.xml",
         "views/menus.xml",
     ],
-    # The OWL dashboard (static/src/dashboard/) and its asset bundle entry
-    # come back once it is built.
+    "assets": {
+        "web.assets_backend": ["migration_auditor/static/src/dashboard/**/*"],
+    },
     "images": ["static/description/banner.png"],
     "application": True,
     "installable": True,

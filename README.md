@@ -3,7 +3,7 @@
 > **Status: work in progress.** The core engine, models, views, security, PDF report and
 > XLSX export are written, and passed a first manual test on Odoo 16 → 17 with fictional data
 > ([results](docs/test-checklist.md)). Automated tests run on every
-> pull request. The items under [Roadmap](#roadmap) are not built.
+> pull request. The unticked items under [Roadmap](#roadmap) are not built.
 
 **Migration Auditor** (`migration_auditor`) is an open-source Odoo 17 module that checks a
 database after a version upgrade (for example 16 → 17 or 13 → 17). It compares the new
@@ -131,7 +131,8 @@ A real 16 to 17 audit is still checked by hand before a release: see
 
 ## Roadmap
 
-- [ ] OWL dashboard (`static/src/dashboard/`): score per area, drill-down, "Open record"
+- [x] OWL dashboard (`static/src/dashboard/`): verdict, first findings, score per area,
+  drill-down, "Open record"
 - [ ] `static/description/` (icon, banner, `index.html` for the Apps Store)
 - [x] Odoo tests (`TransactionCase`) for each check, the mapping logic and access rights
 - [ ] Demo scripts: seed Odoo 16 with fictional data, simulate the migration with planted

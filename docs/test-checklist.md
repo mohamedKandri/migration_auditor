@@ -32,7 +32,7 @@ they change), nothing else.
 | # | Step | Expected | Fix | Result |
 |---|---|---|---|---|
 | 1.1 | `cp .env.example .env`, then `docker compose up -d db odoo16 odoo17` | Both start; 16 on :8016, 17 on :8017; no traceback in `docker compose logs odoo17` | — | ✅ |
-| 1.2 | Log in to Odoo 17 as admin | *Migration Auditor* app installed; menus Audits, Findings, Configuration; **no** Dashboard menu | #15 | ✅ |
+| 1.2 | Log in to Odoo 17 as admin | *Migration Auditor* app installed; menus Dashboard, Audits, Findings, Configuration | #15 | ✅ |
 | 1.3 | Configuration → Audit Profiles | "Full audit (all areas)" exists with the preset lines | — | ✅ 17 lines |
 | 1.4 | Configuration → Field Mapping | Shipped entries are listed | — | ✅ |
 | 1.5 | Run the seed script | Data D1–D9 present on both sides | — | ✅ after fixing the seed (chart of accounts, languages, taxes, dates) |
@@ -59,7 +59,7 @@ they change), nothing else.
 | 3.6 | Profile line on `res.partner` with strategy "External ID only" | One info line "no external ID"; no flood of "Record missing" | #13 | ✅ after a fix (note 2) |
 | 3.7 | Switch the manager user to French, "Run now (wait)" on a copy of the run | Same findings as 3.2; no "Value changed" on translated names | #2 | ✅ 74 = 74 identical findings |
 | 3.8 | Start a run, then call "Run now" on it while it is queued | Refused with "already queued or running" | #14 | ✅ |
-| 3.9 | "Run now (wait)" on a draft run | Ends on the Findings list, no "no action registered" error | #15 | ✅ |
+| 3.9 | "Run now (wait)" on a draft run | Ends on the Dashboard, showing that audit, no "no action registered" error | #15 | ✅ |
 
 ## 4. Audit over PostgreSQL
 
