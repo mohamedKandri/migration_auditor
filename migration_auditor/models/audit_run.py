@@ -128,7 +128,8 @@ class MigrationAuditRun(models.Model):
             "migration_auditor.action_audit_result")
         action["domain"] = [("run_id", "=", self.id)]
         action["context"] = {"search_default_filter_issues": 1,
-                             "search_default_group_area": 1}
+                             "search_default_group_area": 1,
+                             "hide_run": True}
         return action
 
     def action_export_xlsx(self):
@@ -365,14 +366,14 @@ class MigrationAuditRunLine(models.Model):
                         values["state"] = "done"
         except (SourceError, ValueError, AccessError, UserError) as exc:
             auditor.reset()
-            auditor.add("schema", "error", _("Audit of %(model)s stopped: %(error)s",
+            auditor.add("stopped", "error", _("Audit of %(model)s stopped: %(error)s",
                                              model=self.model_name, error=exc))
             values = {"state": "failed"}
             _logger.warning("Migration audit of %s failed: %s", self.model_name, exc)
         except Exception as exc:  # pylint: disable=broad-except
             _logger.exception("Migration audit of %s crashed", self.model_name)
             auditor.reset()
-            auditor.add("schema", "error", _("Audit of %(model)s crashed: %(error)s",
+            auditor.add("stopped", "error", _("Audit of %(model)s crashed: %(error)s",
                                              model=self.model_name, error=exc))
             values = {"state": "failed"}
         auditor.flush_overflow()

@@ -104,4 +104,8 @@ they change), nothing else.
    accounts differs between 16 and 17; `account_edi` is only installed in 16; the Chair correction
    adds one stock move. With the read-only user, two warnings also say external IDs are unreadable.
 
-The buttons were called through the API, not clicked in a browser, so screen layout is not covered.
+The tests above called the buttons through the API. The screens were then checked in a browser on
+2026-12-22, as manager and as auditor. That led to these changes: the Findings menu groups by audit,
+long messages wrap instead of being cut, a model whose audit failed is reported as "Audit stopped",
+and the company of a started audit can no longer be edited. An open audit page does not refresh by
+itself while the audit runs: reload it to see the progress.

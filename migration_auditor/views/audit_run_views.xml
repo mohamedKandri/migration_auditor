@@ -59,7 +59,7 @@
                             <field name="source_id" readonly="state != 'draft'"/>
                             <field name="profile_id" readonly="state != 'draft'"/>
                             <field name="user_id"/>
-                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="source_version"/>
