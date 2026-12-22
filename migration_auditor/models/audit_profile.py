@@ -94,8 +94,8 @@ class MigrationAuditProfileLine(models.Model):
     area = fields.Selection(presets.AREAS, required=True, default="other")
     model_name = fields.Char(string="Model", required=True,
                              help="Technical name in the OLD database, e.g. sale.order")
-    domain = fields.Char(default="[]", help="Records to audit, written with the old "
-                                             "field names")
+    domain = fields.Char(default="[]",
+                         help="Records to audit, written with the old field names")
     match_strategy = fields.Selection(MATCH_STRATEGIES, default="xmlid_then_key",
                                       required=True)
     natural_key = fields.Char(help="Comma-separated fields identifying a record when it "

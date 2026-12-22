@@ -78,6 +78,8 @@ def load_json(content):
         raise ValueError("The mapping file must contain a list under 'mappings'")
     entries = []
     for index, row in enumerate(rows, start=1):
+        if not isinstance(row, dict):
+            raise ValueError("Entry %d: expected an object, got %r" % (index, row))
         change = row.get("change_type")
         if change not in CHANGE_TYPES:
             raise ValueError("Entry %d: unknown change_type %r" % (index, change))

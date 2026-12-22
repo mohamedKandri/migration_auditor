@@ -2,8 +2,8 @@
 
 > **Status: work in progress.** The core engine, models, views, security, PDF report and
 > XLSX export are written, and passed a first manual test on Odoo 16 → 17 with fictional data
-> ([results](docs/test-checklist.md)). There are no automated tests yet, and the items under
-> [Roadmap](#roadmap) are not built.
+> ([results](docs/test-checklist.md)). Automated tests run on every
+> pull request. The items under [Roadmap](#roadmap) are not built.
 
 **Migration Auditor** (`migration_auditor`) is an open-source Odoo 17 module that checks a
 database after a version upgrade (for example 16 → 17 or 13 → 17). It compares the new
@@ -115,16 +115,30 @@ Each entry describes one change in the version where it happened:
 Add entries in *Migration Auditor → Configuration → Field Mapping*, import a JSON file, or
 edit `data/field_mappings.json` and run *Reload shipped mapping*.
 
+## Tests
+
+The tests need no old database: they use stand-ins for it (`migration_auditor/tests/common.py`).
+With the Docker stack's `db` service running:
+
+```bash
+docker compose run --rm --no-deps --entrypoint /entrypoint.sh odoo17 odoo \
+  -d auditor_test -i migration_auditor --without-demo=all \
+  --test-tags /migration_auditor --stop-after-init
+```
+
+A real 16 to 17 audit is still checked by hand before a release: see
+[docs/test-checklist.md](docs/test-checklist.md).
+
 ## Roadmap
 
 - [ ] OWL dashboard (`static/src/dashboard/`): score per area, drill-down, "Open record"
 - [ ] `static/description/` (icon, banner, `index.html` for the Apps Store)
-- [ ] Odoo tests (`TransactionCase`) for each check, the mapping logic and access rights
+- [x] Odoo tests (`TransactionCase`) for each check, the mapping logic and access rights
 - [ ] Demo scripts: seed Odoo 16 with fictional data, simulate the migration with planted
       defects (~2 % missing partners, changed prices, wrong stock in one location, broken
       many2one links, a renamed field), then create demo users and run an audit
 - [ ] French translation (`i18n/fr.po`)
-- [ ] GitHub Actions CI: `flake8`, `pylint-odoo`, Odoo tests in Docker
+- [x] GitHub Actions CI: `flake8`, `pylint-odoo`, Odoo tests in Docker
 - [ ] Install on the Docker stack, run the demo audit, check every planted defect is found
 - [ ] Screenshots (dashboard, findings, drill-down, PDF report) and a "what I learned" section
 

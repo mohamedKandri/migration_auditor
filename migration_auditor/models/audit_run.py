@@ -367,14 +367,14 @@ class MigrationAuditRunLine(models.Model):
         except (SourceError, ValueError, AccessError, UserError) as exc:
             auditor.reset()
             auditor.add("stopped", "error", _("Audit of %(model)s stopped: %(error)s",
-                                             model=self.model_name, error=exc))
+                                              model=self.model_name, error=exc))
             values = {"state": "failed"}
             _logger.warning("Migration audit of %s failed: %s", self.model_name, exc)
         except Exception as exc:  # pylint: disable=broad-except
             _logger.exception("Migration audit of %s crashed", self.model_name)
             auditor.reset()
             auditor.add("stopped", "error", _("Audit of %(model)s crashed: %(error)s",
-                                             model=self.model_name, error=exc))
+                                              model=self.model_name, error=exc))
             values = {"state": "failed"}
         auditor.flush_overflow()
         self.env["migration.audit.result"].sudo().create([
