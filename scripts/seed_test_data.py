@@ -202,6 +202,19 @@ def set_quant(odoo, product, location, qty):
     odoo.call("stock.quant", "action_apply_inventory", quant, context=ctx)
 
 
+def align(odoo):
+    """Give both databases the values Odoo filled in on its own: confirming an
+    order stamps the current time, and only Odoo 17 sets a company country."""
+    for order in odoo.call("sale.order", "search_read", [], fields=["picking_ids"],
+                           context={"allowed_company_ids": odoo.call("res.company", "search", [])}):
+        odoo.call("sale.order", "write", [order["id"]], {"date_order": "2026-11-15 10:00:00"})
+        if order["picking_ids"]:
+            odoo.call("stock.picking", "write", order["picking_ids"],
+                      {"scheduled_date": "2026-11-16 10:00:00"})
+    odoo.call("res.company", "write", [odoo.ref("base.main_company")],
+              {"country_id": odoo.ref("base.us")})
+
+
 def plant_defects(odoo, data):
     p, prod = data["partners"], data["products"]
     odoo.call("res.partner", "unlink", [p["Bob Martin"]])                       # D2
@@ -239,6 +252,8 @@ def main():
     new_data = seed(new)
     if new_data:
         plant_defects(new, new_data)
+    align(old)
+    align(new)
 
     companies = old.call("res.company", "search", [])
     reader_groups = [old.ref(x) for x in (

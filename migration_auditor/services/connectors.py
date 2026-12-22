@@ -282,7 +282,9 @@ class XmlRpcConnector(BaseConnector):
 
     def search_read(self, model, fields, domain=None, offset=0, limit=None,
                     order="id"):
-        kwargs = {"fields": list(fields), "offset": offset, "order": order}
+        # Never send an empty list: Odoo would read every field, and computing
+        # some of them (signup tokens of contacts) WRITES to the old database
+        kwargs = {"fields": list(fields) or ["id"], "offset": offset, "order": order}
         if limit:
             kwargs["limit"] = limit
         rows = self.execute(model, "search_read", [domain or []], kwargs)
@@ -306,7 +308,12 @@ class XmlRpcConnector(BaseConnector):
 
     def sum_group(self, model, field, groupby=None, domain=None):
         groupbys = [groupby] if groupby else []
-        rows = self.execute(model, "read_group", [domain or [], [field], groupbys], {
+        # The sum of no values is None, which Odoo cannot send over XML-RPC
+        # (the whole call fails): only sum records that hold a value
+        domain = list(domain or []) + [(field, "!=", False)]
+        if not self.count(model, domain):
+            return {} if groupby else {None: 0.0}
+        rows = self.execute(model, "read_group", [domain, [field], groupbys], {
             "lazy": False})
         result = {}
         for row in rows:

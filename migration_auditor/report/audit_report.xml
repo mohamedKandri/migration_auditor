@@ -36,7 +36,7 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong t-out="'%.1f %%' % data['score'] if data['score'] is not None else '-'"/></td>
+                            <td><strong t-out="'{:.1f} %'.format(data['score']) if data['score'] is not None else '-'"/></td>
                             <td class="text-end" t-out="data['checked']"/>
                             <td class="text-end text-danger" t-out="data['errors']"/>
                             <td class="text-end text-warning" t-out="data['warnings']"/>
@@ -60,7 +60,7 @@
                         <tr t-foreach="data['areas']" t-as="area">
                             <td t-out="area['label']"/>
                             <td class="text-end">
-                                <strong t-out="'%.1f %%' % area['score'] if area['score'] is not None else '-'"/>
+                                <strong t-out="'{:.1f} %'.format(area['score']) if area['score'] is not None else '-'"/>
                             </td>
                             <td class="text-end" t-out="area['models']"/>
                             <td class="text-end" t-out="area['checked']"/>
@@ -93,13 +93,13 @@
                     </thead>
                     <tbody>
                         <tr t-foreach="issues" t-as="r">
-                            <td t-field="r.model_name"/>
-                            <td t-field="r.check_type"/>
-                            <td t-field="r.record_key"/>
-                            <td t-field="r.field_name"/>
-                            <td t-field="r.old_value"/>
-                            <td t-field="r.new_value"/>
-                            <td t-field="r.message"/>
+                            <td><span t-field="r.model_name"/></td>
+                            <td><span t-field="r.check_type"/></td>
+                            <td><span t-field="r.record_key"/></td>
+                            <td><span t-field="r.field_name"/></td>
+                            <td><span t-field="r.old_value"/></td>
+                            <td><span t-field="r.new_value"/></td>
+                            <td><span t-field="r.message"/></td>
                         </tr>
                     </tbody>
                 </table>

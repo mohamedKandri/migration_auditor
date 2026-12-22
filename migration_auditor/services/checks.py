@@ -481,22 +481,25 @@ class LineAuditor:
         """One info finding per batch for the records that cannot be matched
         at all, instead of reporting each of them as missing."""
         ambiguous = [label for new_id, label in matches.values() if new_id == AMBIGUOUS]
-        no_xmlid = [label for new_id, label in matches.values() if new_id is None]
+        unmatched = [label for new_id, label in matches.values() if new_id is None]
         if ambiguous:
             examples = ", ".join(sorted(set(ambiguous))[:5])
             self.add("missing", "info",
                      "%d record(s) not compared: their natural key is not unique "
                      "(e.g. %s). Use a more precise key or narrow the domain."
                      % (len(ambiguous), examples))
-        if no_xmlid:
-            self.add("missing", "info",
-                     "%d record(s) not compared: they have no external ID, and the match "
-                     "strategy is 'External ID only'." % len(no_xmlid))
+        if unmatched:
+            reason = ("they have no external ID, and the match strategy is 'External ID only'"
+                      if self.line.match_strategy == "xmlid"
+                      else "their natural key (%s) is empty" % (self.line.natural_key or "not set"))
+            self.add("missing", "info", "%d record(s) not compared: %s (old IDs: %s)" % (
+                len(unmatched), reason, ", ".join(unmatched[:5])))
 
     def _match(self, old_rows, strategy, keys):
         """{old id: (new id, human readable key)}. The new id is ``False``
         when the record is missing, :data:`AMBIGUOUS` when its key is not
-        unique and ``None`` when it has no external ID to match on."""
+        unique and ``None`` when it has nothing to match on (no external ID,
+        or an empty natural key)."""
         result = {}
         pending = list(old_rows)
         if strategy in ("xmlid", "xmlid_then_key"):
@@ -536,7 +539,7 @@ class LineAuditor:
                 key = old_keys[row["id"]]
                 label = " / ".join(norm.display(v) for v in key) if key else "#%s" % row["id"]
                 if not key:
-                    new_id = False
+                    new_id = None  # nothing to match on: not proof of a loss
                 elif seen[key] > 1:
                     new_id = AMBIGUOUS  # several old records share this key
                 else:
