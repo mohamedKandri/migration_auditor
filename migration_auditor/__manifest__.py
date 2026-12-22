@@ -4,7 +4,7 @@
     "missing, changed or broken data",
     "version": "17.0.1.0.0",
     "category": "Technical/Migration",
-    "author": "Migration Auditor Contributors",
+    "author": "Mohamed Kandri",
     "website": "https://github.com/mohamedKandri/migration_auditor",
     "license": "LGPL-3",
     "depends": ["base", "web"],
