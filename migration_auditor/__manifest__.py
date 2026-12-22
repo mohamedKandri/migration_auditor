@@ -2,7 +2,7 @@
     "name": "Migration Auditor",
     "summary": "Compare a migrated database with the old one and report "
     "missing, changed or broken data",
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.0.1",
     "category": "Technical/Migration",
     "author": "Mohamed Kandri",
     "website": "https://github.com/mohamedKandri/migration_auditor",
@@ -28,7 +28,7 @@
         "web.assets_backend": ["migration_auditor/static/src/dashboard/**/*"],
     },
     "images": [
-        "static/description/banner.png",
+        "static/description/banner.gif",
         "static/description/dashboard.png",
         "static/description/findings.png",
         "static/description/report.png",
